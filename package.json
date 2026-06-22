@@ -18,7 +18,7 @@
     "midiplayer": "^1.0.0",
     "react": "^17.0.1",
     "react-dom": "^17.0.1",
-    "react-scripts": "4.0.1",
+    "react-scripts": "5.0.1",
     "react-spring": "^8.0.27",
     "react-three-fiber": "^5.3.10",
     "react-three-gui": "^0.4.2",
