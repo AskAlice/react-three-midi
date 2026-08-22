@@ -1,6 +1,6 @@
 {
-  "short_name": "react-three-midi",
-  "name": "React + Three + Midi",
+  "short_name": "React App",
+  "name": "Create React App Sample",
   "icons": [
     {
       "src": "favicon.ico",
