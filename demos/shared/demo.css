@@ -1,0 +1,215 @@
+/* Shared look of the demo pages: the scene's violet night and hot-pink wire, and controls
+   lettered like the panel of a drum machine. */
+:root {
+  --void: #0a0014;
+  --violet: #30005d;
+  --panel: #1a0633;
+  --wire: #ff69b4;
+  --amber: #ffd23f;
+  --ink: #f3e9ff;
+  --dim: #a892c4;
+  --line: rgba(255, 105, 180, 0.28);
+  font-family: Bahnschrift, 'DIN Alternate', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(var(--violet), #000);
+  background-attachment: fixed;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--wire);
+}
+
+/* Full-window stage for the 3D demos */
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+/* The strip along the bottom edge */
+.strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(10, 0, 20, 0), rgba(10, 0, 20, 0.92) 38%);
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.key {
+  min-width: 76px;
+  padding: 9px 14px;
+  border: 1px solid var(--wire);
+  border-radius: 3px;
+  background: var(--panel);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.key:hover {
+  background: var(--violet);
+}
+
+.key[aria-pressed='true'] {
+  background: var(--wire);
+  color: var(--void);
+}
+
+.clock {
+  font-size: 0.95rem;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.seek {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--wire);
+}
+
+.pads {
+  display: flex;
+  gap: 8px;
+}
+
+.pad {
+  width: 68px;
+  padding: 8px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pad-name {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.pad-count {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+.pad.lit {
+  background: var(--pad-color, var(--wire));
+  border-color: var(--pad-color, var(--wire));
+  color: var(--void);
+}
+
+.pad.lit .pad-count {
+  color: var(--void);
+}
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.95rem;
+}
+
+.switches label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.switches input[type='checkbox'] {
+  accent-color: var(--wire);
+}
+
+.switches input[type='color'] {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: none;
+}
+
+/* Centered prompt: start, loading, errors */
+.curtain {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(10, 0, 20, 0.55);
+  text-align: center;
+}
+
+.curtain p {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--dim);
+  line-height: 1.45;
+}
+
+.start {
+  padding: 16px 34px;
+  border: 2px solid var(--wire);
+  border-radius: 3px;
+  background: var(--void);
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.start:hover {
+  background: var(--wire);
+  color: var(--void);
+}
+
+.back {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 560px) {
+  .pad {
+    width: 58px;
+  }
+}

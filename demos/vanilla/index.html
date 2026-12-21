@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Piano roll: no framework</title>
+  </head>
+  <body>
+    <canvas id="roll" class="stage" aria-label="Piano roll of the loaded MIDI file"></canvas>
+    <a class="back" href="../../">All demos</a>
+    <p id="info" class="info" aria-live="polite"></p>
+    <div class="strip">
+      <div class="transport">
+        <button id="play" type="button" class="key" aria-pressed="false">Play</button>
+        <span id="clock" class="clock">0:00 / 0:00</span>
+        <input id="seek" class="seek" type="range" aria-label="Position in the track" min="0" max="1" step="50" value="0" />
+      </div>
+      <div class="pads">
+        <label class="key file">
+          Open a MIDI file
+          <input id="file" type="file" accept=".mid,.midi,.rmi,.kar,audio/midi,audio/*" multiple />
+        </label>
+        <button id="keyboard" type="button" class="key">Connect a keyboard</button>
+      </div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
