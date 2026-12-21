@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="build/midi3d.css" />
+    <script type="module" src="build/midi3d.esm.js"></script>
+    <title>Night walk</title>
+  </head>
+  <body>
+    <!-- The drums sound 48 ms after their MIDI times in this recording; the offset lines them up. -->
+    <midi-player midi="media/drums.mid" audio="media/tesselated.mp3" bpm="174" offset="-48" autoplay>
+      <midi-night-walk class="stage" assets="assets"></midi-night-walk>
+      <a class="back" href="./">All demos</a>
+      <div class="strip">
+        <midi-transport></midi-transport>
+        <midi-pads notes="Kick:36, Snare:40, Tom:41, Hat:42"></midi-pads>
+        <div class="switches">
+          <label><input type="checkbox" data-prop="cameraKeepsPace" checked /> Camera keeps pace</label>
+          <label><input type="checkbox" data-prop="wireframe" checked /> Wireframe</label>
+          <label><input type="checkbox" data-prop="secondWalker" /> Second walker</label>
+        </div>
+      </div>
+      <midi-gate></midi-gate>
+    </midi-player>
+    <script>
+      // The scene's options are plain element properties.
+      const scene = document.querySelector('midi-night-walk');
+      for (const box of document.querySelectorAll('.switches input')) {
+        box.addEventListener('change', () => (scene[box.dataset.prop] = box.checked));
+      }
+    </script>
+  </body>
+</html>

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, stencil-wasm]
   pull_request:
 
 permissions:
@@ -17,8 +17,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The runner ships with Rust; the core only needs the WebAssembly target added.
+      - run: rustup target add wasm32-unknown-unknown
       - run: npm ci
-      - run: npm run typecheck
+      # Rust tests, then the TypeScript tests against the compiled WebAssembly module.
       - run: npm test
-      - run: npm run build:lib
+      # Also generates src/components.d.ts, which the type check reads.
       - run: npm run build
+      - run: npm run typecheck

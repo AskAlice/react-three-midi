@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="build/midi3d.css" />
+    <script type="module" src="build/midi3d.esm.js"></script>
+    <title>react-three-midi</title>
+  </head>
+  <body>
+    <main class="gallery">
+      <h1>react-three-midi</h1>
+      <p class="lead">
+        Drive three.js scenes from MIDI files, live keyboards and the audio they belong to. Web components built
+        with Stencil, with the MIDI processing in Rust compiled to WebAssembly.
+      </p>
+
+      <midi-player midi="media/drums.mid" bpm="174">
+        <midi-part-strip notes="Kick:36, Snare:40, Tom:41, Hat:42">The drum part that drives the demos:</midi-part-strip>
+      </midi-player>
+
+      <ul class="demos">
+        <li>
+          <a href="night-walk.html">Night walk</a>
+          <span class="stack">midi-night-walk</span>
+          <p>A walker, a wire landscape and crystals that follow the drums and the spectrum.</p>
+        </li>
+        <li>
+          <a href="monoliths.html">Drum monoliths</a>
+          <span class="stack">midi-monoliths</span>
+          <p>One block per drum, raised on every hit, inside a ring of spectrum bars.</p>
+        </li>
+        <li>
+          <a href="piano-roll.html">Piano roll</a>
+          <span class="stack">midi-piano-roll</span>
+          <p>Drop in any MIDI file, with or without its audio, or plug in a keyboard and play.</p>
+        </li>
+      </ul>
+
+      <p class="source"><a href="https://github.com/AskAlice/react-three-midi">Source and documentation on GitHub</a></p>
+    </main>
+  </body>
+</html>

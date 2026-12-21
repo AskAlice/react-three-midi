@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="build/midi3d.css" />
+    <script type="module" src="build/midi3d.esm.js"></script>
+    <title>Drum monoliths</title>
+  </head>
+  <body>
+    <midi-player midi="media/drums.mid" audio="media/tesselated.mp3" bpm="174" offset="-48" autoplay>
+      <midi-monoliths class="stage" notes="Kick:36, Snare:40, Tom:41, Hat:42"></midi-monoliths>
+      <a class="back" href="./">All demos</a>
+      <div class="strip">
+        <midi-transport></midi-transport>
+        <midi-pads notes="Kick:36, Snare:40, Tom:41, Hat:42"></midi-pads>
+        <div class="switches">
+          <label><input type="checkbox" id="spin" checked /> Spin</label>
+        </div>
+      </div>
+      <midi-gate></midi-gate>
+    </midi-player>
+    <script>
+      const blocks = document.querySelector('midi-monoliths');
+      document.getElementById('spin').addEventListener('change', (event) => (blocks.spin = event.target.checked));
+    </script>
+  </body>
+</html>

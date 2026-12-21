@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.key {
+  min-width: 76px;
+  padding: 9px 14px;
+  border: 1px solid var(--wire, #ff69b4);
+  border-radius: 3px;
+  background: var(--panel, #1a0633);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.key:hover {
+  background: var(--violet, #30005d);
+}
+
+.key[aria-pressed='true'] {
+  background: var(--wire, #ff69b4);
+  color: var(--void, #0a0014);
+}
+
+.clock {
+  font-size: 0.95rem;
+  color: var(--dim, #a892c4);
+  white-space: nowrap;
+}
+
+.seek {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--wire, #ff69b4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber, #ffd23f);
+  outline-offset: 2px;
+}

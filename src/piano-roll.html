@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="build/midi3d.css" />
+    <script type="module" src="build/midi3d.esm.js"></script>
+    <title>Piano roll</title>
+  </head>
+  <body>
+    <midi-player midi="media/drums.mid" audio="media/tesselated.mp3" bpm="174" offset="-48">
+      <midi-piano-roll class="stage" name="Drum part of the demo track" style="bottom: 68px"></midi-piano-roll>
+      <a class="back" href="./">All demos</a>
+      <div class="strip">
+        <midi-transport></midi-transport>
+      </div>
+    </midi-player>
+  </body>
+</html>

@@ -1,161 +1,49 @@
 {
   "name": "react-three-midi",
-  "version": "0.2.0",
-  "description": "Drive three.js scenes from MIDI files, live keyboards and the audio they belong to. Bindings for React, react-three-fiber, Vue, Svelte, Solid, Angular, zustand and Pinia.",
-  "keywords": [
-    "midi",
-    "three",
-    "threejs",
-    "react-three-fiber",
-    "r3f",
-    "audio",
-    "visualizer",
-    "web-midi",
-    "zustand",
-    "pinia",
-    "vue",
-    "svelte",
-    "solid",
-    "angular"
-  ],
+  "version": "0.3.0",
+  "description": "Web components that drive three.js scenes from MIDI files, live keyboards and the audio they belong to. Built with Stencil, with the MIDI processing in Rust compiled to WebAssembly.",
+  "keywords": ["midi", "three", "threejs", "web-components", "stencil", "wasm", "rust", "audio", "visualizer", "web-midi"],
   "license": "MIT",
   "author": "Alice Knag",
   "homepage": "https://askalice.github.io/react-three-midi/",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/AskAlice/react-three-midi.git"
-  },
-  "bugs": {
-    "url": "https://github.com/AskAlice/react-three-midi/issues"
-  },
+  "repository": { "type": "git", "url": "git+https://github.com/AskAlice/react-three-midi.git" },
+  "bugs": { "url": "https://github.com/AskAlice/react-three-midi/issues" },
   "private": false,
-  "type": "module",
-  "sideEffects": false,
-  "files": [
-    "lib"
-  ],
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.js",
+  "types": "dist/types/index.d.ts",
+  "collection": "dist/collection/collection-manifest.json",
+  "collection:main": "dist/collection/index.js",
+  "unpkg": "dist/midi3d/midi3d.esm.js",
   "exports": {
-    ".": {
-      "types": "./lib/index.d.ts",
-      "default": "./lib/index.js"
-    },
-    "./react": {
-      "types": "./lib/react.d.ts",
-      "default": "./lib/react.js"
-    },
-    "./r3f": {
-      "types": "./lib/r3f.d.ts",
-      "default": "./lib/r3f.js"
-    },
-    "./zustand": {
-      "types": "./lib/zustand.d.ts",
-      "default": "./lib/zustand.js"
-    },
-    "./vue": {
-      "types": "./lib/vue.d.ts",
-      "default": "./lib/vue.js"
-    },
-    "./pinia": {
-      "types": "./lib/pinia.d.ts",
-      "default": "./lib/pinia.js"
-    },
-    "./svelte": {
-      "types": "./lib/svelte.d.ts",
-      "default": "./lib/svelte.js"
-    },
-    "./solid": {
-      "types": "./lib/solid.d.ts",
-      "default": "./lib/solid.js"
-    },
-    "./angular": {
-      "types": "./lib/angular.d.ts",
-      "default": "./lib/angular.js"
-    }
+    ".": { "types": "./dist/types/index.d.ts", "import": "./dist/index.js", "require": "./dist/index.cjs.js" },
+    "./loader": { "types": "./loader/index.d.ts", "import": "./loader/index.js", "require": "./loader/index.cjs.js" },
+    "./components/*": { "types": "./dist/components/*.d.ts", "import": "./dist/components/*.js" }
   },
+  "files": ["dist/", "loader/"],
   "scripts": {
-    "dev": "vite",
-    "start": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "build:lib": "vite build --config vite.lib.config.js && tsc -p tsconfig.lib.json",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "build:pages": "vite build --mode pages",
-    "preview:pages": "vite preview --mode pages",
-    "predeploy": "npm run build:pages",
-    "deploy": "gh-pages -d dist",
-    "prepack": "npm run build:lib"
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "prestart": "npm run build:wasm",
+    "start": "stencil build --dev --watch --serve",
+    "prebuild": "npm run build:wasm",
+    "build": "stencil build",
+    "pretest": "npm run build:wasm",
+    "test": "cargo test --manifest-path crates/midi-core/Cargo.toml && vitest run",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d www"
   },
-  "engines": {
-    "node": "^20.19.0 || >=22.12.0"
-  },
-  "peerDependencies": {
-    "@angular/core": ">=17",
-    "@react-three/fiber": ">=8",
-    "pinia": ">=2",
-    "react": ">=18",
-    "solid-js": "^1.7.0",
-    "svelte": ">=4",
-    "vue": ">=3.3",
-    "zustand": ">=4"
-  },
-  "peerDependenciesMeta": {
-    "@angular/core": {
-      "optional": true
-    },
-    "@react-three/fiber": {
-      "optional": true
-    },
-    "pinia": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "solid-js": {
-      "optional": true
-    },
-    "svelte": {
-      "optional": true
-    },
-    "vue": {
-      "optional": true
-    },
-    "zustand": {
-      "optional": true
-    }
+  "engines": { "node": "^20.19.0 || >=22.12.0" },
+  "dependencies": {
+    "@stencil/core": "^4.45.7",
+    "@stencil/store": "^2.1.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "@angular/common": "^22.3.4",
-    "@angular/compiler": "^22.3.4",
-    "@angular/core": "^22.3.4",
-    "@angular/platform-browser": "^22.3.4",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@tresjs/core": "^5.13.0",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
+    "@types/node": "^24.0.0",
     "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "@vitejs/plugin-vue": "^6.1.2",
     "gh-pages": "^6.3.0",
-    "happy-dom": "^21.0.4",
-    "midifile": "^2.0.0",
-    "pinia": "^4.1.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "rxjs": "^7.8.2",
-    "solid-js": "^1.9.21",
-    "svelte": "^5.62.0",
-    "three": "^0.187.0",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.4",
-    "vite-plugin-solid": "^2.11.17",
-    "vitest": "^5.1.2",
-    "vue": "^3.5.48",
-    "zustand": "^5.1.0"
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
   }
 }
