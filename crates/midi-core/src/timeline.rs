@@ -35,21 +35,32 @@ impl Default for Timeline {
 impl Timeline {
     /// Builds a timeline from events in any order. A note-on with a duration gets its
     /// note-off generated, so give either durations or explicit note-offs, not both.
-    pub fn from_events(mut events: Vec<Event>) -> Timeline {
-        let mut offs = Vec::new();
-        for event in &events {
+    pub fn from_events(input: Vec<Event>) -> Timeline {
+        // Where an event goes among others at the same time. A generated note-off comes first,
+        // so a note that is struck again the moment it ends is released and then held, not
+        // held and then released. The note-off of a note without length follows its note-on.
+        const ENDS: u8 = 0;
+        const AS_GIVEN: u8 = 1;
+        const ENDS_AT_ONCE: u8 = 2;
+        let mut ranked: Vec<(u8, Event)> = Vec::with_capacity(input.len());
+        for event in input {
             if event.kind == Kind::NoteOn && event.duration.is_finite() {
-                offs.push(Event {
+                let off = Event {
                     time: event.time + event.duration,
                     duration: f64::NAN,
                     kind: Kind::NoteOff,
                     b: 0,
                     ..event.clone()
-                });
+                };
+                let rank = if event.duration > 0.0 { ENDS } else { ENDS_AT_ONCE };
+                ranked.push((AS_GIVEN, event));
+                ranked.push((rank, off));
+            } else {
+                ranked.push((AS_GIVEN, event));
             }
         }
-        events.extend(offs);
-        events.sort_by(|a, b| a.time.total_cmp(&b.time));
+        ranked.sort_by(|a, b| a.1.time.total_cmp(&b.1.time).then(a.0.cmp(&b.0)));
+        let mut events: Vec<Event> = ranked.into_iter().map(|(_, event)| event).collect();
         pair_notes(&mut events);
         let duration = events.last().map_or(0.0, |event| event.time);
         Timeline { events, duration, ..Timeline::default() }

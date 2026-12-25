@@ -242,6 +242,18 @@ describe('MidiPlayer transport', () => {
     expect(player.timeline?.events[0].note).toBe(1);
   });
 
+  it('keeps a MIDI load going when audio is changed meanwhile', async () => {
+    const player = createMidiPlayer({ autoUpdate: false });
+    let release: (value: MidiEventInput[]) => void = () => {};
+    const slow = player.load({ midi: new Promise<MidiEventInput[]>((resolve) => (release = resolve)) });
+    await player.load({ audio: null });
+    expect(player.getState().status).toBe('loading');
+    release(beat);
+    await slow;
+    expect(player.getState()).toMatchObject({ status: 'ready', hasMidi: true });
+    expect(player.timeline?.events).toHaveLength(8);
+  });
+
   it('can be loaded again after dispose', async () => {
     const { player, at } = await manual();
     let hits = 0;

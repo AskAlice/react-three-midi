@@ -24,9 +24,9 @@ export function initialSnapshot(player: MidiPlayer): MidiSnapshot {
 }
 
 /**
- * Reports every change of a player's snapshot as a patch. This is what the store bindings
- * (zustand, Pinia, Svelte, Solid, Angular) are built on; use it to feed any other store.
- * Returns the function that stops it.
+ * Reports every change of a player's snapshot as a patch, which is all a store needs to follow
+ * a player: the components use it for theirs, and it feeds any other store the same way.
+ * Returns the function that stops it. It listens to every frame, so stop it when done.
  */
 export function mirrorPlayer(
   player: MidiPlayer,

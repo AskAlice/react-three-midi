@@ -128,6 +128,7 @@ export class MidiPlayer {
   private autoUpdate: boolean;
   private raf: number | null = null;
   private loadToken = 0;
+  private midiPending = false;
   private inputCleanup: (() => void) | null = null;
 
   constructor(options: MidiPlayerOptions = {}) {
@@ -251,7 +252,10 @@ export class MidiPlayer {
    * (and sets `state.error`) when the MIDI cannot be fetched or parsed.
    */
   async load(sources: MidiSources): Promise<this> {
-    const token = ++this.loadToken;
+    // Only another MIDI load replaces one that is still fetching; attaching audio does not.
+    const loadsMidi = sources.midi !== undefined;
+    const token = loadsMidi ? ++this.loadToken : this.loadToken;
+    if (loadsMidi) this.midiPending = true;
     if (sources.bpm !== undefined) this.bpm = sources.bpm ?? undefined;
     this.setState({ status: 'loading', error: null });
     try {
@@ -259,6 +263,7 @@ export class MidiPlayer {
       if (sources.midi !== undefined) {
         const source = sources.midi === null ? null : await resolveSource(sources.midi);
         if (token !== this.loadToken) return this; // a newer load() or dispose() took over
+        this.midiPending = false;
         if (source === null) {
           this.core.clear();
           this.currentTimeline = null;
@@ -269,14 +274,16 @@ export class MidiPlayer {
         this.resync();
       }
       this.setState({
-        // An audio error that arrived while the MIDI was loading keeps its "error" status.
-        status: this.state.status === 'loading' ? 'ready' : this.state.status,
+        // An audio error that arrived while the MIDI was loading keeps its "error" status,
+        // and attaching audio while the MIDI is still on its way does not end the loading.
+        status: this.state.status === 'loading' && !this.midiPending ? 'ready' : this.state.status,
         hasMidi: this.currentTimeline !== null,
         duration: this.computeDuration(),
       });
       return this;
     } catch (error) {
       if (token === this.loadToken) {
+        if (loadsMidi) this.midiPending = false;
         this.setState({ status: 'error', error: error instanceof Error ? error : new Error(String(error)) });
       }
       throw error;
@@ -682,6 +689,7 @@ export class MidiPlayer {
    */
   dispose(): void {
     this.loadToken++;
+    this.midiPending = false;
     this.inputCleanup?.();
     this.releaseAudio();
     if (this.analyserNode) {

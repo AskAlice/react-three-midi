@@ -55,15 +55,20 @@ pub fn decode_text(data: &[u8]) -> String {
 /// Unwraps RIFF-MIDI (.rmi) and skips any junk in front of the header chunk.
 fn find_header(mut bytes: &[u8]) -> Result<(&[u8], usize), ParseError> {
     if bytes.len() >= 20 && &bytes[0..4] == b"RIFF" && &bytes[8..12] == b"RMID" {
-        let mut at = 12;
-        while at + 8 <= bytes.len() {
+        // Sizes come from the file and `usize` is 32 bits in WebAssembly, so every offset
+        // built from one is checked: a wrapped offset would loop forever or index out of range.
+        let mut at: usize = 12;
+        while let Some(body) = at.checked_add(8).filter(|&body| body <= bytes.len()) {
             let size = u32::from_le_bytes([bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]]) as usize;
             if &bytes[at..at + 4] == b"data" {
-                let end = (at + 8 + size).min(bytes.len());
-                bytes = &bytes[at + 8..end];
+                let end = body.saturating_add(size).min(bytes.len());
+                bytes = &bytes[body..end];
                 break;
             }
-            at += 8 + size + (size & 1);
+            match body.checked_add(size).and_then(|next| next.checked_add(size & 1)) {
+                Some(next) => at = next,
+                None => break,
+            }
         }
     }
     if bytes.len() < 14 {
@@ -121,8 +126,8 @@ fn parse_track(bytes: &[u8], start: usize, end: usize, track: u16, blob: &mut Ve
             let meta_type = bytes[at];
             at += 1;
             let length = vlq(bytes, &mut at, end) as usize;
-            let data = &bytes[at.min(end)..(at + length).min(end)];
-            at += length;
+            let data = &bytes[at.min(end)..at.saturating_add(length).min(end)];
+            at = at.saturating_add(length);
             let mut event = Event { tick, track, a: meta_type, channel: NO_CHANNEL, ..Event::new(Kind::Meta, 0.0) };
             event.data_start = blob.len() as u32;
             event.data_len = data.len() as u32;
@@ -138,13 +143,13 @@ fn parse_track(bytes: &[u8], start: usize, end: usize, track: u16, blob: &mut Ve
             }
         } else if status == 0xf0 || status == 0xf7 {
             let length = vlq(bytes, &mut at, end) as usize;
-            let data = &bytes[at.min(end)..(at + length).min(end)];
+            let data = &bytes[at.min(end)..at.saturating_add(length).min(end)];
             let mut event = Event { tick, track, ..Event::new(Kind::Sysex, 0.0) };
             event.data_start = blob.len() as u32;
             event.data_len = data.len() as u32;
             blob.extend_from_slice(data);
             events.push(Raw { event, us_per_beat: 0.0 });
-            at += length;
+            at = at.saturating_add(length);
         } else if status >= 0xf0 {
             break; // system common / realtime bytes do not belong in a file
         } else {
@@ -220,7 +225,7 @@ pub fn parse(input: &[u8], bpm: Option<f64>) -> Result<Timeline, ParseError> {
     let header_length = u32_at(bytes, header + 4) as usize;
     let format = u16_at(bytes, header + 8) as i32;
     let division = u16_at(bytes, header + 12);
-    let mut at = header + 8 + header_length;
+    let mut at = (header + 8).saturating_add(header_length);
 
     // Division is ticks per quarter note, or (high bit set) SMPTE frames and ticks per frame.
     let smpte = division & 0x8000 != 0;
@@ -237,9 +242,8 @@ pub fn parse(input: &[u8], bpm: Option<f64>) -> Result<Timeline, ParseError> {
 
     let mut blob = Vec::new();
     let mut per_track: Vec<Vec<Raw>> = Vec::new();
-    while at + 8 <= bytes.len() {
+    while let Some(start) = at.checked_add(8).filter(|&start| start <= bytes.len()) {
         let length = u32_at(bytes, at + 4) as usize;
-        let start = at + 8;
         let end = start.saturating_add(length).min(bytes.len());
         if &bytes[at..at + 4] == b"MTrk" {
             per_track.push(parse_track(bytes, start, end, per_track.len() as u16, &mut blob));

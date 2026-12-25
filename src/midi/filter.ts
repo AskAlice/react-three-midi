@@ -50,6 +50,8 @@ export function legacySubtype(subtype: number): MidiEventType | undefined {
 }
 
 const list = <T>(value: T | T[]): T[] => (Array.isArray(value) ? value : [value]);
+const isEmptyList = (value: unknown): boolean => Array.isArray(value) && value.length === 0;
+const never = (): boolean => false;
 
 /** Returns the note number for a spec, or null when it cannot be read as a note. */
 export function parseNote(spec: NoteSpec): number | null {
@@ -129,15 +131,29 @@ export function compileFilter(core: MidiCore, filter: MidiFilter): CompiledFilte
   else if (spec.controller !== undefined) kinds.push(KIND_INDEX.controlChange);
   else if (spec.meta !== undefined) kinds.push(KIND_INDEX.meta);
 
-  for (const name of spec.meta === undefined ? [] : list(spec.meta)) {
+  // "unknown" stands for every meta type without a name, which is not a list the core can
+  // hold. A filter that asks for it is narrowed to meta events there and by name here.
+  const metaNames = spec.meta === undefined ? [] : list(spec.meta);
+  const byName = metaNames.includes('unknown');
+  for (const name of metaNames) {
+    if (name === 'unknown') continue;
     if (!(name in META_TYPES)) throw new TypeError(`Unknown meta event "${name}".`);
-    metas.push(META_TYPES[name]);
+    if (!byName) metas.push(META_TYPES[name]);
   }
   let notes: number[] = [];
   let range: [number, number] | null = null;
   if (spec.note !== undefined) {
     if (typeof spec.note === 'object' && !Array.isArray(spec.note)) range = [noteNumber(spec.note.min), noteNumber(spec.note.max)];
     else notes = list(spec.note).map(noteNumber);
+  }
+
+  // An empty list allows nothing. Left to the core it would add no criterion and allow everything.
+  if ([spec.type, spec.note, spec.channel, spec.track, spec.controller, spec.meta].some(isEmptyList)) return { id: null, test: never };
+
+  let test = spec.test ?? null;
+  if (byName) {
+    const own = spec.test;
+    test = (event) => event.meta !== undefined && metaNames.includes(event.meta) && (own ? own(event) : true);
   }
 
   const id = core.addFilter((add) => {
@@ -155,7 +171,7 @@ export function compileFilter(core: MidiCore, filter: MidiFilter): CompiledFilte
     if (spec.minVelocity !== undefined) add(FilterField.minVelocity, spec.minVelocity);
     if (spec.maxVelocity !== undefined) add(FilterField.maxVelocity, spec.maxVelocity);
   });
-  return { id, test: spec.test ?? null };
+  return { id, test };
 }
 
 /** The same filter, matching noteOff instead. Null when the filter is a predicate. */

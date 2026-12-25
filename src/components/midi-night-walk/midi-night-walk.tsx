@@ -1,7 +1,7 @@
 import { Component, Element, Event, EventEmitter, h, Prop, Watch } from '@stencil/core';
 import { noteNumber } from '../../midi';
 import { NightWalk } from '../../scenes/night-walk';
-import { findPlayer } from '../../utils/player';
+import { findPlayer, reportMissingPlayer } from '../../utils/player';
 
 /**
  * The night walk: a walker on a wire landscape, among crystals, under stars. Three drums
@@ -33,26 +33,48 @@ export class MidiNightWalk {
   private canvas!: HTMLCanvasElement;
   private scene?: NightWalk;
   private observer?: ResizeObserver;
+  private loaded = false;
+  private run = 0;
 
-  async componentDidLoad(): Promise<void> {
-    const player = await findPlayer(this.host, this.player);
-    if (!this.host.isConnected) return;
-    this.scene = new NightWalk({
-      canvas: this.canvas,
-      player,
-      assets: this.assets.replace(/\/$/, ''),
-      kick: noteNumber(this.kick),
-      snare: noteNumber(this.snare),
-      tom: noteNumber(this.tom),
-    });
-    this.apply();
-    this.observer = new ResizeObserver(() => this.scene?.resize());
-    this.observer.observe(this.host);
-    this.sceneReady.emit();
+  componentDidLoad(): void {
+    this.loaded = true;
+    this.start();
+  }
+
+  // The first connect comes before there is a canvas and is left to componentDidLoad. Later
+  // ones mean the element was moved in the document, and the scene is built again.
+  connectedCallback(): void {
+    if (this.loaded) this.start();
   }
 
   disconnectedCallback(): void {
+    this.stop();
+  }
+
+  private start(): void {
+    this.stop();
+    const run = this.run;
+    findPlayer(this.host, this.player).then((player) => {
+      if (run !== this.run || !this.host.isConnected) return;
+      this.scene = new NightWalk({
+        canvas: this.canvas,
+        player,
+        assets: this.assets.replace(/\/$/, ''),
+        kick: noteNumber(this.kick),
+        snare: noteNumber(this.snare),
+        tom: noteNumber(this.tom),
+      });
+      this.apply();
+      this.observer = new ResizeObserver(() => this.scene?.resize());
+      this.observer.observe(this.host);
+      this.sceneReady.emit();
+    }, reportMissingPlayer);
+  }
+
+  private stop(): void {
+    this.run++;
     this.observer?.disconnect();
+    this.observer = undefined;
     this.scene?.dispose();
     this.scene = undefined;
   }

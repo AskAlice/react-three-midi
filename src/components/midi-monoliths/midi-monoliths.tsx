@@ -1,7 +1,7 @@
 import { Component, Element, h, Prop, Watch } from '@stencil/core';
 import { createEnvelope, type MidiEnvelope, type MidiPlayer } from '../../midi';
 import { KitScene } from '../../scenes/kit-scene';
-import { findPlayer, parsePads } from '../../utils/player';
+import { findPlayer, parsePads, reportMissingPlayer } from '../../utils/player';
 
 /** One block per note, raised on every hit, inside a ring that follows the audio spectrum. */
 @Component({ tag: 'midi-monoliths', styleUrl: 'midi-monoliths.css', shadow: true })
@@ -22,22 +22,45 @@ export class MidiMonoliths {
   private envelopes: MidiEnvelope[] = [];
   private stopFrames?: () => void;
   private observer?: ResizeObserver;
+  private loaded = false;
+  private run = 0;
 
-  async componentDidLoad(): Promise<void> {
-    this.midi = await findPlayer(this.host, this.player);
-    if (!this.host.isConnected) return;
-    const scene = (this.scene = new KitScene(this.canvas));
-    this.follow();
-    const midi = this.midi;
-    // One envelope per block, read here in the render loop: nothing re-renders per frame.
-    this.stopFrames = midi.onFrame(({ dt }) => scene.render(this.envelopes.map((envelope) => envelope.current), midi.audio.frequency, dt));
-    this.observer = new ResizeObserver(() => scene.resize());
-    this.observer.observe(this.host);
+  componentDidLoad(): void {
+    this.loaded = true;
+    this.start();
+  }
+
+  // The first connect comes before there is a canvas and is left to componentDidLoad. Later
+  // ones mean the element was moved in the document, and the scene is built again.
+  connectedCallback(): void {
+    if (this.loaded) this.start();
   }
 
   disconnectedCallback(): void {
+    this.stop();
+  }
+
+  private start(): void {
+    this.stop();
+    const run = this.run;
+    findPlayer(this.host, this.player).then((midi) => {
+      if (run !== this.run || !this.host.isConnected) return;
+      this.midi = midi;
+      const scene = (this.scene = new KitScene(this.canvas));
+      this.follow();
+      // One envelope per block, read here in the render loop: nothing re-renders per frame.
+      this.stopFrames = midi.onFrame(({ dt }) => scene.render(this.envelopes.map((envelope) => envelope.current), midi.audio.frequency, dt));
+      this.observer = new ResizeObserver(() => scene.resize());
+      this.observer.observe(this.host);
+    }, reportMissingPlayer);
+  }
+
+  private stop(): void {
+    this.run++;
     this.observer?.disconnect();
+    this.observer = undefined;
     this.stopFrames?.();
+    this.stopFrames = undefined;
     for (const envelope of this.envelopes) envelope.dispose();
     this.envelopes = [];
     this.scene?.dispose();

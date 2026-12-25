@@ -116,6 +116,31 @@ function fromTone(source: ToneMidiLike): MidiEventInput[] {
 }
 
 /**
+ * Loads a timeline that already exists, such as another player's. The core only takes what it
+ * schedules by, so everything else the timeline knows is put back on the result afterwards.
+ */
+function fromTimeline(core: MidiCore, source: MidiTimeline): MidiTimeline {
+  // Sorted here (the sort is stable, like the core's) so both sides agree on the order.
+  const events = [...source.events].sort((a, b) => a.time - b.time);
+  // Note-offs are already in the list, so durations must not generate a second set.
+  const loaded = core.loadEvents(events.map((event) => toRaw({ ...event, duration: undefined })));
+  loaded.events.forEach((event, index) => {
+    const from = events[index];
+    if (from.tick !== undefined) event.tick = from.tick;
+    if (from.data !== undefined) event.data = from.data;
+    if (from.text !== undefined) event.text = from.text;
+    if (from.bpm !== undefined) event.bpm = from.bpm;
+    if (from.timeSignature !== undefined) event.timeSignature = from.timeSignature;
+    if (from.meta !== undefined) event.meta = from.meta;
+  });
+  loaded.format = source.format ?? null;
+  loaded.ticksPerBeat = source.ticksPerBeat ?? null;
+  loaded.bpm = source.bpm ?? null;
+  loaded.tracks = (source.tracks ?? []).map((track) => ({ ...track }));
+  return loaded;
+}
+
+/**
  * Loads any in-memory source into a core and returns the resulting timeline: SMF bytes, an
  * array of events, a `midifile` instance, a `@tonejs/midi` object, or another timeline.
  * `bpm` only applies to SMF bytes; the other sources already carry their times.
@@ -126,10 +151,7 @@ export function loadSource(core: MidiCore, source: MidiSource, bpm?: number): Mi
   if (Array.isArray(source)) return core.loadEvents(source.map(toRaw));
   if (source && typeof source === 'object') {
     const timeline = source as Partial<MidiTimeline>;
-    if (Array.isArray(timeline.events) && typeof timeline.duration === 'number') {
-      // Note-offs are already in the list, so durations must not generate a second set.
-      return core.loadEvents(timeline.events.map((event) => toRaw({ ...event, duration: undefined })));
-    }
+    if (Array.isArray(timeline.events) && typeof timeline.duration === 'number') return fromTimeline(core, source as MidiTimeline);
     if (typeof (source as MidiFileLike).getEvents === 'function') return core.loadEvents(fromMidiFile(source as MidiFileLike).map(toRaw));
     const tone = source as ToneMidiLike;
     if (Array.isArray(tone.tracks) && tone.tracks.every((track) => Array.isArray(track?.notes))) {

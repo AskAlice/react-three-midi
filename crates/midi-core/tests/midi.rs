@@ -197,6 +197,25 @@ fn survives_truncation_and_rejects_other_data() {
 }
 
 #[test]
+fn survives_chunk_sizes_that_overflow() {
+    // Sizes near the 32-bit limit must end the scan, not wrap around and restart it. The wrap
+    // itself only happens in the 32-bit WebAssembly build, which tests/sources.test.ts covers.
+    let inner = smf(0, 96, &[vec![(0, vec![0x90, 60, 100]), (0, END.to_vec())]]);
+    for size in [0xffff_fff8u32, 0xffff_ffff, 0x7fff_ffff] {
+        let riff = [b"RIFF".to_vec(), vec![0; 4], b"RMIDLIST".to_vec(), size.to_le_bytes().to_vec(), inner.clone()].concat();
+        let _ = parse(&riff, None);
+
+        let mut long_header = inner.clone();
+        long_header[4..8].copy_from_slice(&size.to_be_bytes());
+        assert_eq!(parse(&long_header, None).unwrap_err(), ParseError::NoTracks);
+
+        let mut long_track = inner.clone();
+        long_track[18..22].copy_from_slice(&size.to_be_bytes());
+        assert_eq!(parse(&long_track, None).unwrap().events[0].a, 60);
+    }
+}
+
+#[test]
 fn never_panics_on_garbage() {
     // A cheap deterministic fuzz: corrupt every byte of a valid file in a few ways.
     let file = parse_fixture();
@@ -238,6 +257,35 @@ fn builds_a_timeline_from_loose_events() {
     assert_eq!(seen, vec![(0.0, Kind::NoteOn, 36), (250.0, Kind::ControlChange, 1), (500.0, Kind::NoteOn, 38), (600.0, Kind::NoteOff, 38)]);
     assert_eq!(timeline.duration, 600.0);
     assert_eq!(timeline.format, -1);
+}
+
+#[test]
+fn releases_a_repeated_note_before_striking_it_again() {
+    let on = |time: f64, duration: f64| Event { duration, ..Event::note(Kind::NoteOn, time, 0, 36, 100) };
+    // Out of order on purpose: what happens at 100 ms must not depend on the order given.
+    let timeline = Timeline::from_events(vec![on(100.0, 100.0), on(0.0, 100.0), on(300.0, 0.0)]);
+    let seen: Vec<_> = timeline.events.iter().map(|e| (e.time, e.kind)).collect();
+    assert_eq!(
+        seen,
+        vec![
+            (0.0, Kind::NoteOn),
+            (100.0, Kind::NoteOff),
+            (100.0, Kind::NoteOn),
+            (200.0, Kind::NoteOff),
+            (300.0, Kind::NoteOn),
+            (300.0, Kind::NoteOff),
+        ]
+    );
+    let lengths: Vec<_> = timeline.events.iter().filter(|e| e.kind == Kind::NoteOn).map(|e| e.duration).collect();
+    assert_eq!(lengths, vec![100.0, 100.0, 0.0]);
+
+    let mut player = Player::default();
+    player.set_timeline(timeline);
+    player.scheduler.resync(&player.timeline, 0.0, 0.0);
+    player.advance(150.0, 0.0, true, false);
+    assert!(player.scheduler.is_note_on(36, None), "the second note is held from 100 to 200 ms");
+    player.advance(350.0, 0.0, true, false);
+    assert!(!player.scheduler.is_note_on(36, None), "a note without length does not stay held");
 }
 
 #[test]

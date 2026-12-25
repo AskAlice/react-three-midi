@@ -1,5 +1,6 @@
-import { createStore } from '@stencil/store';
-import { initialSnapshot, mirrorPlayer, noteNumber, type MidiPlayer, type MidiSnapshot } from '../midi';
+import { noteNumber, type MidiPlayer } from '../midi';
+
+export { playerStore } from './store';
 
 /**
  * The player a component should follow: the nearest `<midi-player>` ancestor, or the one a CSS
@@ -19,25 +20,6 @@ export async function findPlayer(host: HTMLElement, selector?: string): Promise<
 /** For components that look for their player without blocking their own load. */
 export function reportMissingPlayer(error: unknown): void {
   console.error(error);
-}
-
-type SnapshotStore = ReturnType<typeof createStore<MidiSnapshot>>;
-const stores = new WeakMap<MidiPlayer, SnapshotStore>();
-
-/**
- * One reactive store per player, shared by every component that shows its state: reading
- * `store.state.playing` in `render()` is enough for a component to follow it.
- */
-export function playerStore(player: MidiPlayer): SnapshotStore {
-  let store = stores.get(player);
-  if (!store) {
-    const created = createStore<MidiSnapshot>(initialSnapshot(player));
-    mirrorPlayer(player, (patch) => {
-      for (const key of Object.keys(patch) as Array<keyof MidiSnapshot>) created.set(key, patch[key] as never);
-    });
-    stores.set(player, (store = created));
-  }
-  return store;
 }
 
 export interface Pad {

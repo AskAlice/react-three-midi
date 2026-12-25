@@ -1,6 +1,6 @@
 import { Component, Element, h, Prop, State } from '@stencil/core';
 import type { MidiPlayer } from '../../midi';
-import { findPlayer, formatTime, parsePads, playerStore, type Pad } from '../../utils/player';
+import { findPlayer, formatTime, parsePads, playerStore, reportMissingPlayer, type Pad } from '../../utils/player';
 
 /** Draws every note of the loaded part on one lane per pad, start to finish. */
 @Component({ tag: 'midi-part-strip', styleUrl: 'midi-part-strip.css', shadow: true })
@@ -15,18 +15,42 @@ export class MidiPartStrip {
   private canvas!: HTMLCanvasElement;
   private midi?: MidiPlayer;
   private offs: Array<() => void> = [];
+  private loaded = false;
+  private run = 0;
 
-  async componentDidLoad(): Promise<void> {
-    this.midi = await findPlayer(this.host, this.player);
-    const store = playerStore(this.midi);
-    const observer = new ResizeObserver(() => this.draw());
-    observer.observe(this.host);
-    this.offs = [store.onChange('status', () => this.draw()), () => observer.disconnect()];
-    this.draw();
+  componentDidLoad(): void {
+    this.loaded = true;
+    this.start();
+  }
+
+  // The first connect comes before there is a canvas and is left to componentDidLoad. Later
+  // ones mean the element was moved in the document, and it follows its player again.
+  connectedCallback(): void {
+    if (this.loaded) this.start();
   }
 
   disconnectedCallback(): void {
+    this.stop();
+  }
+
+  private start(): void {
+    this.stop();
+    const run = this.run;
+    findPlayer(this.host, this.player).then((midi) => {
+      if (run !== this.run || !this.host.isConnected) return;
+      this.midi = midi;
+      const store = playerStore(midi);
+      const observer = new ResizeObserver(() => this.draw());
+      observer.observe(this.host);
+      this.offs = [store.onChange('status', () => this.draw()), () => observer.disconnect()];
+      this.draw();
+    }, reportMissingPlayer);
+  }
+
+  private stop(): void {
+    this.run++;
     for (const off of this.offs) off();
+    this.offs = [];
   }
 
   private draw(): void {

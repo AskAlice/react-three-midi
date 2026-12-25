@@ -8,6 +8,12 @@ import type { MidiEvent, MidiFilter } from '../src/midi';
 
 const drums = new Uint8Array(readFileSync(new URL('../public/media/drums.mid', import.meta.url)));
 
+const chunk = (id: string, body: number[]): number[] => [...id].map((c) => c.charCodeAt(0)).concat([0, 0, 0, body.length], body);
+/** A format 0 file with one track holding the given bytes. */
+const smf = (track: number[]): Uint8Array => Uint8Array.from([...chunk('MThd', [0, 0, 0, 1, 0, 96]), ...chunk('MTrk', track)]);
+const END = [0, 0xff, 0x2f, 0];
+const oneNote = smf([0, 0x90, 60, 100, ...END]);
+
 describe('the WebAssembly core, from TypeScript', () => {
   it('parses the demo drum loop into event objects', () => {
     const core = new MidiCore();
@@ -30,6 +36,22 @@ describe('the WebAssembly core, from TypeScript', () => {
     expect(() => core.loadSmf(new Uint8Array(32))).toThrow(/Not a MIDI file/);
     expect(() => core.loadSmf(drums, 0)).toThrow(RangeError);
     expect(core.timeline.events).toHaveLength(0);
+    core.free();
+  });
+
+  it('survives chunk sizes that overflow 32 bits', () => {
+    // These wrapped around inside the module: the first froze the scan, the others trapped.
+    const core = new MidiCore();
+    const riff = Uint8Array.from([...'RIFF', 0, 0, 0, 0, ...'RMIDLIST', 0xf8, 0xff, 0xff, 0xff].map((c) => (typeof c === 'string' ? c.charCodeAt(0) : c)).concat([...oneNote]));
+    expect(core.loadSmf(riff).events[0].note).toBe(60);
+
+    const longTrack = oneNote.slice();
+    longTrack.set([0xff, 0xff, 0xff, 0xff], 18);
+    expect(core.loadSmf(longTrack).events[0].note).toBe(60);
+
+    const longHeader = oneNote.slice();
+    longHeader.set([0xff, 0xff, 0xff, 0xff], 4);
+    expect(() => core.loadSmf(longHeader)).toThrow(/no tracks/);
     core.free();
   });
 
@@ -81,6 +103,34 @@ describe('the WebAssembly core, from TypeScript', () => {
     expect(() => loadSource(core, [{ time: NaN, note: 60 }])).toThrow(/milliseconds/);
     expect(() => loadSource(core, { nope: true } as never)).toThrow(/Unsupported MIDI source/);
     core.free();
+  });
+});
+
+describe('timelines as a source', () => {
+  it('keeps what the timeline already knew', () => {
+    const first = new MidiCore();
+    const second = new MidiCore();
+    const original = first.loadSmf(drums, 174);
+    const copy = loadSource(second, original);
+    expect(copy).toMatchObject({ format: original.format, ticksPerBeat: original.ticksPerBeat, bpm: 174, duration: original.duration });
+    expect(copy.tracks).toEqual(original.tracks);
+    expect(copy.events).toEqual(original.events);
+    expect(copy.events).not.toBe(original.events);
+    first.free();
+    second.free();
+  });
+
+  it('holds a note that is struck again the moment it ends', async () => {
+    const clock = { ms: 0 };
+    const player = createMidiPlayer({ clock: () => clock.ms, autoUpdate: false });
+    // Out of order on purpose: what happens at 100 ms must not depend on the order given.
+    await player.load({ midi: [{ time: 100, note: 36, duration: 100 }, { time: 0, note: 36, duration: 100 }, { time: 300, note: 40, duration: 0 }] });
+    const held = [50, 150, 250, 350].map((ms) => {
+      clock.ms = ms;
+      player.update();
+      return player.getActiveNotes();
+    });
+    expect(held).toEqual([[36], [36], [], []]);
   });
 });
 
@@ -139,6 +189,14 @@ describe('filters', () => {
     expect(seen({ note: 36, test: (e) => e.velocity === 100 }, on(36))).toBe(true);
   });
 
+  it('matches nothing for an empty list', () => {
+    expect(seen({ note: [] }, on(36))).toBe(false);
+    expect(seen({ type: [] }, on(36))).toBe(false);
+    expect(seen({ note: 36, channel: [] }, on(36))).toBe(false);
+    expect(seen({ type: 'noteOn', track: [] }, on(36))).toBe(false);
+    expect(seen({ controller: [] }, { type: 'controlChange', controller: 7, value: 1, channel: 0 })).toBe(false);
+  });
+
   it('keeps working with midifile-style numeric types', () => {
     expect(seen({ type: 8, subtype: 9, note: 40 }, on(40))).toBe(true);
     expect(seen({ type: 8, subtype: 8, note: 40 }, off(40))).toBe(true);
@@ -166,5 +224,22 @@ describe('filters', () => {
     clock.ms = 400000;
     player.update();
     expect(names).toEqual(['timeSignature', 'timeSignature', 'endOfTrack']);
+  });
+
+  it('matches meta events without a name as "unknown"', async () => {
+    const clock = { ms: 0 };
+    const player = createMidiPlayer({ clock: () => clock.ms, autoUpdate: false });
+    // A device name (type 9, which has no name here), then a marker.
+    await player.load({ midi: smf([0, 0xff, 0x09, 1, 0x41, 0, 0xff, 0x06, 1, 0x42, ...END]) });
+    const unknown: Array<number | undefined> = [];
+    const either: Array<number | undefined> = [];
+    const picky: Array<number | undefined> = [];
+    player.on({ meta: 'unknown' }, ({ events }) => unknown.push(...events.map((e) => e.metaType)));
+    player.on({ meta: ['unknown', 'marker'] }, ({ events }) => either.push(...events.map((e) => e.metaType)));
+    player.on({ meta: 'unknown', test: (e) => e.metaType === 1 }, ({ events }) => picky.push(...events.map((e) => e.metaType)));
+    player.update();
+    expect(unknown).toEqual([9]);
+    expect(either).toEqual([9, 6]);
+    expect(picky).toEqual([]);
   });
 });

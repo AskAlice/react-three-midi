@@ -1,6 +1,6 @@
 import { Component, Element, h, Host, Prop, State } from '@stencil/core';
 import { noteName, type MidiEvent, type MidiPlayer, type MidiTimeline } from '../../midi';
-import { findPlayer, playerStore } from '../../utils/player';
+import { findPlayer, playerStore, reportMissingPlayer } from '../../utils/player';
 
 const AHEAD = 4000; // milliseconds of music visible to the right of the playhead
 const BEHIND = 1200;
@@ -30,44 +30,71 @@ export class MidiPianoRoll {
   private readonly live = new Map<number, number>();
   private offs: Array<() => void> = [];
   private disconnectKeyboard?: () => void;
+  private loaded = false;
+  private run = 0;
 
-  async componentDidLoad(): Promise<void> {
-    this.midi = await findPlayer(this.host, this.player);
+  componentDidLoad(): void {
+    this.loaded = true;
     this.currentName = this.name;
-    const store = playerStore(this.midi);
-    const observer = new ResizeObserver(() => this.resize());
-    observer.observe(this.host);
-    this.offs = [
-      () => observer.disconnect(),
-      store.onChange('status', () => this.describe()),
-      store.onChange('error', (error) => {
-        if (error) this.info = `That file could not be read. ${error.message}`;
-      }),
-      this.midi.onFrame(({ time }) => this.draw(time)),
-      // Notes played by hand arrive through the same `on()` as the file's.
-      this.midi.on(
-        (event) => event.live === true && (event.type === 'noteOn' || event.type === 'noteOff'),
-        ({ events }) => {
-          for (const event of events) {
-            const note = event.note as number;
-            if (event.type === 'noteOff') this.live.delete(note);
-            else {
-              this.live.set(note, event.velocity ?? 100);
-              // Grow the visible range so the played note is on screen.
-              this.low = Math.min(this.low, note);
-              this.high = Math.max(this.high, note);
-            }
-          }
-        },
-      ),
-    ];
-    this.resize();
-    this.describe();
+    this.start();
+  }
+
+  // The first connect comes before there is a canvas and is left to componentDidLoad. Later
+  // ones mean the element was moved in the document, and it follows its player again.
+  connectedCallback(): void {
+    if (this.loaded) this.start();
   }
 
   disconnectedCallback(): void {
+    this.stop();
+  }
+
+  private start(): void {
+    this.stop();
+    const run = this.run;
+    findPlayer(this.host, this.player).then((midi) => {
+      if (run !== this.run || !this.host.isConnected) return;
+      this.midi = midi;
+      const store = playerStore(midi);
+      const observer = new ResizeObserver(() => this.resize());
+      observer.observe(this.host);
+      this.offs = [
+        () => observer.disconnect(),
+        store.onChange('status', () => this.describe()),
+        store.onChange('error', (error) => {
+          if (error) this.info = `That file could not be read. ${error.message}`;
+        }),
+        midi.onFrame(({ time }) => this.draw(time)),
+        // Notes played by hand arrive through the same `on()` as the file's.
+        midi.on(
+          (event) => event.live === true && (event.type === 'noteOn' || event.type === 'noteOff'),
+          ({ events }) => {
+            for (const event of events) {
+              const note = event.note as number;
+              if (event.type === 'noteOff') this.live.delete(note);
+              else {
+                this.live.set(note, event.velocity ?? 100);
+                // Grow the visible range so the played note is on screen.
+                this.low = Math.min(this.low, note);
+                this.high = Math.max(this.high, note);
+              }
+            }
+          },
+        ),
+      ];
+      this.resize();
+      this.describe();
+    }, reportMissingPlayer);
+  }
+
+  private stop(): void {
+    this.run++;
     for (const off of this.offs) off();
+    this.offs = [];
     this.disconnectKeyboard?.();
+    this.disconnectKeyboard = undefined;
+    this.live.clear();
+    this.listening = false;
   }
 
   private describe(): void {

@@ -31,7 +31,8 @@
     "test": "cargo test --manifest-path crates/midi-core/Cargo.toml && vitest run",
     "typecheck": "tsc -p tsconfig.check.json",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d www"
+    "deploy": "gh-pages -d www",
+    "prepack": "npm run build"
   },
   "engines": { "node": "^20.19.0 || >=22.12.0" },
   "dependencies": {

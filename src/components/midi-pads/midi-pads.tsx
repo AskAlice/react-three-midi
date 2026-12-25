@@ -19,11 +19,19 @@ export class MidiPads {
   private midi?: MidiPlayer;
   private store?: ReturnType<typeof playerStore>;
   private off?: () => void;
+  private run = 0;
+  /** The `notes` value the pads and their counts belong to. */
+  private counted?: string;
+  /** Notes this element is holding down, as opposed to notes the song is playing. */
+  private readonly pressed = new Set<number>();
 
-  // Not awaited by Stencil on purpose: <midi-player> only finishes loading once its children
-  // have, so a child that made its own load wait for the player would wait forever.
-  componentWillLoad(): void {
+  // Runs on every connect, so the element still works after being moved in the document.
+  // Nothing waits for it: <midi-player> only finishes loading once its children have, so a
+  // child that made its own load wait for the player would wait forever.
+  connectedCallback(): void {
+    const run = ++this.run;
     findPlayer(this.host, this.player).then((midi) => {
+      if (run !== this.run) return;
       this.midi = midi;
       this.store = playerStore(midi);
       this.follow();
@@ -31,15 +39,22 @@ export class MidiPads {
   }
 
   disconnectedCallback(): void {
+    this.run++;
+    for (const note of [...this.pressed]) this.release(note);
     this.off?.();
+    this.off = undefined;
   }
 
   @Watch('notes')
   follow(): void {
     if (!this.midi) return;
     this.off?.();
-    this.pads = parsePads(this.notes);
-    this.hits = {};
+    // The counts start over for a new set of pads, not when the element is merely moved.
+    if (this.counted !== this.notes) {
+      this.counted = this.notes;
+      this.pads = parsePads(this.notes);
+      this.hits = {};
+    }
     this.off = this.midi.on({ note: this.pads.map((pad) => pad.note) }, ({ events }) => {
       const hits = { ...this.hits };
       for (const event of events) hits[event.note as number] = (hits[event.note as number] ?? 0) + 1;
@@ -47,8 +62,15 @@ export class MidiPads {
     });
   }
 
+  private press(note: number): void {
+    if (!this.midi) return;
+    this.pressed.add(note);
+    this.midi.trigger({ type: 'noteOn', note });
+  }
+
+  /** Ends a note this element started. The pointer merely passing over a pad ends nothing. */
   private release(note: number): void {
-    if (this.midi?.isNoteOn(note)) this.midi.trigger({ type: 'noteOff', note });
+    if (this.pressed.delete(note)) this.midi?.trigger({ type: 'noteOff', note });
   }
 
   render() {
@@ -63,9 +85,10 @@ export class MidiPads {
               class={{ pad: true, lit: active.includes(pad.note) }}
               style={{ '--pad-color': pad.color }}
               aria-label={`${pad.name}, played ${count} times. Press to play it yourself.`}
-              onPointerDown={() => this.midi?.trigger({ type: 'noteOn', note: pad.note })}
+              onPointerDown={() => this.press(pad.note)}
               onPointerUp={() => this.release(pad.note)}
               onPointerLeave={() => this.release(pad.note)}
+              onPointerCancel={() => this.release(pad.note)}
             >
               <span class="pad-name">{pad.name}</span>
               <span class="pad-count">{count}</span>

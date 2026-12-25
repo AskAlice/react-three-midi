@@ -19,14 +19,18 @@ export class MidiGate {
   private midi!: MidiPlayer;
   private store!: ReturnType<typeof playerStore>;
   private off?: () => void;
+  private run = 0;
 
-  // Not awaited by Stencil on purpose: <midi-player> only finishes loading once its children
-  // have, so a child that made its own load wait for the player would wait forever.
-  componentWillLoad(): void {
+  // Runs on every connect, so the element still works after being moved in the document.
+  // Nothing waits for it: <midi-player> only finishes loading once its children have, so a
+  // child that made its own load wait for the player would wait forever.
+  connectedCallback(): void {
+    const run = ++this.run;
     findPlayer(this.host, this.player).then((midi) => {
+      if (run !== this.run) return;
       this.midi = midi;
       this.store = playerStore(midi);
-      this.started = this.store.state.playing;
+      if (this.store.state.playing) this.started = true;
       this.off = this.store.onChange('playing', (playing) => {
         if (playing) this.started = true;
       });
@@ -35,7 +39,9 @@ export class MidiGate {
   }
 
   disconnectedCallback(): void {
+    this.run++;
     this.off?.();
+    this.off = undefined;
   }
 
   render() {

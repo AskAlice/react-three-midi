@@ -1,5 +1,14 @@
 import { Component, Element, Event, EventEmitter, Method, Prop, Watch } from '@stencil/core';
-import { createMidiPlayer, type MidiEvent, type MidiEventInput, type MidiPlayer, type MidiPlayerState, type NoteSpec } from '../../midi';
+import {
+  createMidiPlayer,
+  type MidiEvent,
+  type MidiEventInput,
+  type MidiPlayer,
+  type MidiPlayerState,
+  type MidiSources,
+  type NoteSpec,
+} from '../../midi';
+import { parkPlayerStore, unparkPlayerStore } from '../../utils/store';
 
 /**
  * Owns one player: loads a MIDI file and its audio, keeps them in sync, and makes the player
@@ -35,6 +44,7 @@ export class MidiPlayerComponent {
 
   private readonly player = createMidiPlayer();
   private offs: Array<() => void> = [];
+  private changed = new Set<'midi' | 'audio'>();
 
   /** The player itself, for subscribing to events from a script. */
   @Method() async getPlayer(): Promise<MidiPlayer> {
@@ -65,6 +75,7 @@ export class MidiPlayerComponent {
 
   connectedCallback(): void {
     if (this.offs.length) return;
+    unparkPlayerStore(this.player);
     this.offs = [
       this.player.subscribe((state) => this.midiState.emit(state)),
       this.player.on({ type: ['noteOn', 'noteOff'] }, ({ events }) => {
@@ -72,12 +83,14 @@ export class MidiPlayerComponent {
       }),
     ];
     this.applySettings();
-    this.load();
+    if (this.midi) this.reload('midi');
+    if (this.audio) this.reload('audio');
   }
 
   disconnectedCallback(): void {
     for (const off of this.offs) off();
     this.offs = [];
+    parkPlayerStore(this.player);
     this.player.dispose();
   }
 
@@ -91,15 +104,36 @@ export class MidiPlayerComponent {
   @Watch('midi')
   @Watch('audio')
   @Watch('bpm')
-  load(): void {
-    if (!this.midi && !this.audio) return;
-    this.player
-      .load({ midi: this.midi || null, audio: this.audio || null, bpm: this.bpm ?? null })
-      .then(() => {
-        if (this.autoplay) return this.player.play();
-      })
-      .catch(() => {
-        // Reported through player state, which <midi-gate> and the midiState event expose.
-      });
+  sourceChanged(_value: unknown, _previous: unknown, name: string): void {
+    this.reload(name === 'audio' ? 'audio' : 'midi');
+  }
+
+  /**
+   * Loads what changed and leaves the rest alone, so a new tempo does not restart the audio.
+   * Attributes set in the same turn are loaded together.
+   */
+  private reload(what: 'midi' | 'audio'): void {
+    const first = this.changed.size === 0;
+    this.changed.add(what);
+    if (!first) return;
+    queueMicrotask(() => {
+      const changed = this.changed;
+      this.changed = new Set();
+      if (!this.offs.length) return; // removed from the document in the meantime
+      const sources: MidiSources = {};
+      if (changed.has('midi')) {
+        sources.midi = this.midi || null;
+        sources.bpm = this.bpm ?? null;
+      }
+      if (changed.has('audio')) sources.audio = this.audio || null;
+      this.player
+        .load(sources)
+        .then(() => {
+          if (this.autoplay) return this.player.play();
+        })
+        .catch(() => {
+          // Reported through player state, which <midi-gate> and the midiState event expose.
+        });
+    });
   }
 }
