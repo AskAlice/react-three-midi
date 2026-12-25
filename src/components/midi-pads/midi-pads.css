@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  gap: 8px;
+}
+
+.pad {
+  width: 68px;
+  padding: 8px 6px 6px;
+  border: 1px solid var(--line, rgba(255, 105, 180, 0.28));
+  border-radius: 3px;
+  background: var(--panel, #1a0633);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pad-name {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.pad-count {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--dim, #a892c4);
+}
+
+.pad.lit {
+  background: var(--pad-color);
+  border-color: var(--pad-color);
+  color: var(--void, #0a0014);
+}
+
+.pad.lit .pad-count {
+  color: var(--void, #0a0014);
+}
+
+.pad:focus-visible {
+  outline: 2px solid var(--amber, #ffd23f);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .pad {
+    width: 58px;
+  }
+}

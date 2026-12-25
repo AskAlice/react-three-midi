@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.info {
+  position: absolute;
+  left: 16px;
+  right: 120px;
+  top: 12px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-shadow: 0 0 6px var(--void, #0a0014);
+}
+
+.actions {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.key {
+  padding: 9px 14px;
+  border: 1px solid var(--wire, #ff69b4);
+  border-radius: 3px;
+  background: var(--panel, #1a0633);
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.key:hover {
+  background: var(--violet, #30005d);
+}
+
+.file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Kept focusable for keyboard users; the label is the visible control. */
+.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.key:focus-visible,
+.file:focus-within {
+  outline: 2px solid var(--amber, #ffd23f);
+  outline-offset: 2px;
+}

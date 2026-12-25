@@ -1,0 +1,163 @@
+/* The look shared by every page: the scene's violet night and hot-pink wire, lettered like the
+   panel of a drum machine. Components read these custom properties through their shadow roots. */
+:root {
+  --void: #0a0014;
+  --violet: #30005d;
+  --panel: #1a0633;
+  --wire: #ff69b4;
+  --amber: #ffd23f;
+  --ink: #f3e9ff;
+  --dim: #a892c4;
+  --line: rgba(255, 105, 180, 0.28);
+  font-family: Bahnschrift, 'DIN Alternate', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(var(--violet), #000);
+  background-attachment: fixed;
+}
+
+a {
+  color: var(--wire);
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Full-window stage for the scenes */
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+/* The strip of controls along the bottom edge */
+.strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(10, 0, 20, 0), rgba(10, 0, 20, 0.92) 38%);
+}
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.95rem;
+}
+
+.switches label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.switches input {
+  accent-color: var(--wire);
+}
+
+.back {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  font-size: 0.95rem;
+}
+
+/* The landing page */
+.gallery {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(32px, 9vh, 96px) 20px 64px;
+}
+
+.gallery h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 9vw, 5.2rem);
+  font-weight: 700;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  color: var(--wire);
+}
+
+.lead {
+  max-width: 56ch;
+  margin: 20px 0 0;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+
+
+
+.demos {
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  column-gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.demos a {
+  grid-row: 1;
+  font-size: 1.7rem;
+  text-underline-offset: 5px;
+}
+
+.demos .stack {
+  grid-row: 2;
+  margin-top: 4px;
+  color: var(--dim);
+}
+
+.demos p {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.source {
+  margin: 36px 0 0;
+}
+
+@media (max-width: 620px) {
+  .demos li {
+    grid-template-columns: 1fr;
+  }
+
+  .demos p {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 8px;
+  }
+}
+
+.gallery midi-part-strip {
+  margin-top: 44px;
+}
