@@ -1,0 +1,498 @@
+/* Shared look of the example pages: the scene's violet night and hot-pink wire, and controls
+   lettered like the panel of a drum machine.
+
+   The top left corner of every example belongs to the code panel's button (livecode.js puts it
+   there, about 190 by 50 pixels): keep it free. The link back to the gallery sits top right,
+   with the credits under it. */
+:root {
+  --void: #0a0014;
+  --violet: #30005d;
+  --panel: #1a0633;
+  --wire: #ff69b4;
+  --amber: #ffd23f;
+  --ink: #f3e9ff;
+  --dim: #a892c4;
+  --line: rgba(255, 105, 180, 0.28);
+  /* How far above the bottom edge the open code panel ends on a wide screen: the height of the
+     strip in one row. A page whose strip is taller sets its own value. */
+  --livecode-bottom: 88px;
+  font-family: Bahnschrift, 'DIN Alternate', 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(var(--violet), #000);
+  background-attachment: fixed;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--wire);
+}
+
+/* There for screen readers and search engines, not for the eye: the page's <h1>, extra words in a label. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Full-window stage for the 3D examples */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The strip along the bottom edge */
+.strip {
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(10, 0, 20, 0), rgba(10, 0, 20, 0.92) 38%);
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Wide enough for the button, the clock, the bar and a usable slider: below it the strip wraps. */
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.key {
+  min-width: 76px;
+  padding: 9px 14px;
+  border: 1px solid var(--wire);
+  border-radius: 3px;
+  background: var(--panel);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.key:hover {
+  background: var(--violet);
+}
+
+/* `on` is for a button whose text already says what it does (Play / Pause): it only needs the
+   look. `aria-pressed` is for a real toggle, whose text stays the same. */
+.key.on,
+.key[aria-pressed='true'] {
+  background: var(--wire);
+  color: var(--void);
+}
+
+.clock {
+  font-size: 0.95rem;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+/* Bar and beat, next to the clock: "17.3". Add `down` on the first beat of the bar. */
+.beat {
+  min-width: 8ch;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 0.95rem;
+  color: var(--amber);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.beat::before {
+  content: 'bar';
+  float: left;
+  margin-right: 6px;
+  font-size: 0.72rem;
+  line-height: 1.75;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.beat.down {
+  border-color: var(--amber);
+}
+
+.seek {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--wire);
+}
+
+.pads {
+  display: flex;
+  gap: 8px;
+}
+
+/* A pad: a <button> with a fixed name (aria-label="Kick pad"), `--pad-color` set to its drum's
+   colour, and `drumPad()` from song.js on it, which plays the note and keeps `aria-pressed`. */
+.pad {
+  width: 68px;
+  padding: 9px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  /* The colour of its drum, the same as its block in the scene. */
+  box-shadow: inset 0 3px 0 var(--pad-color, var(--wire));
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pad:hover {
+  border-color: var(--pad-color, var(--wire));
+}
+
+.pad-name {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.pad-count {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+/* Held down, by pointer or by key. Not `:active`, which a held key does not reliably give. */
+.pad[aria-pressed='true'] {
+  border-color: var(--pad-color, var(--wire));
+  background: color-mix(in srgb, var(--pad-color, var(--wire)) 38%, var(--panel));
+  transform: translateY(1px);
+}
+
+/* Its note is sounding, whoever played it. */
+.pad.lit {
+  background: var(--pad-color, var(--wire));
+  border-color: var(--pad-color, var(--wire));
+  color: var(--void);
+}
+
+.pad.lit .pad-count {
+  color: var(--void);
+}
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.95rem;
+}
+
+.switches label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.switches input[type='checkbox'] {
+  accent-color: var(--wire);
+}
+
+.switches input[type='color'] {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: none;
+}
+
+/* Optional wrapper around .pads and .switches. On a wide screen it is not there; on a phone it
+   is the strip's second row and scrolls sideways, so the strip never grows a third one. */
+.tray {
+  display: contents;
+}
+
+/* The curtain: what lies over the scene until the music plays. One element, with the state in
+   `data-state` (see `curtainState()` in song.js):
+
+     loading   <div class="curtain" data-state="loading" role="status"><p>Loading the track</p></div>
+     start     the .start button
+     blocked   the .start button and a <p> that says why the music did not start by itself
+     error     role="alert", a .curtain-title, the real message in a .curtain-detail, a .key to
+               try again or to reload the page */
+.curtain {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(10, 0, 20, 0.55);
+  text-align: center;
+}
+
+.curtain p {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--dim);
+  line-height: 1.45;
+  /* Stays readable where it lies over something bright in the scene. */
+  text-shadow: 0 0 8px var(--void), 0 0 2px var(--void);
+}
+
+/* Loading leaves the scene in view and the controls in reach. */
+.curtain[data-state='loading'] {
+  background: rgba(10, 0, 20, 0.3);
+  pointer-events: none;
+}
+
+.curtain[data-state='loading']::before {
+  content: '';
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--line);
+  border-top-color: var(--wire);
+  border-radius: 50%;
+  animation: curtain-spin 0.9s linear infinite;
+}
+
+.curtain[data-state='loading'] p {
+  color: var(--ink);
+  letter-spacing: 0.06em;
+}
+
+/* An error lies under the strip, not over it: whatever went wrong, the music can be stopped and
+   started with a pointer too. */
+.curtain[data-state='error'] {
+  z-index: 9;
+  background: rgba(10, 0, 20, 0.84);
+}
+
+.curtain .curtain-title {
+  max-width: 28ch;
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+.curtain .curtain-detail {
+  max-width: 60ch;
+  color: var(--amber);
+  overflow-wrap: anywhere;
+}
+
+@keyframes curtain-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes curtain-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.start {
+  padding: 16px 34px;
+  border: 2px solid var(--wire);
+  border-radius: 3px;
+  background: var(--void);
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.start:hover {
+  background: var(--wire);
+  color: var(--void);
+}
+
+/* Above the curtain: the way back works whatever state the page is in. */
+.back {
+  position: fixed;
+  z-index: 21;
+  top: 12px;
+  right: 16px;
+  padding: 7px 0;
+  font-size: 0.95rem;
+}
+
+/* Who made the music and the models: one word under the link back, which opens into the small
+   print. It is a <details> in the page's own HTML, so it needs no script and is there whatever
+   state the page is in. */
+.credits {
+  position: fixed;
+  z-index: 21;
+  top: 44px;
+  right: 16px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.credits summary {
+  /* As wide as the word and no wider: the scene behind it can still be dragged. */
+  width: max-content;
+  margin-left: auto;
+  padding: 2px 0 6px;
+  list-style: none;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  /* Stays readable where it lies over something bright in the scene. */
+  text-shadow: 0 0 6px var(--void);
+  cursor: pointer;
+}
+
+.credits summary::-webkit-details-marker {
+  display: none;
+}
+
+.credits summary:hover,
+.credits[open] summary {
+  color: var(--ink);
+}
+
+.credits p {
+  width: min(430px, calc(100vw - 32px));
+  /* Down to the strip at most, and scrolling inside itself beyond that. */
+  max-height: calc(100vh - 190px);
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(13, 1, 28, 0.94);
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* A phone: the transport is the first row and the pads are the second, as wide as the screen. */
+@media (max-width: 560px) {
+  .strip {
+    gap: 8px 10px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .transport {
+    flex-basis: 100%;
+    gap: 10px;
+  }
+
+  .key {
+    min-width: 64px;
+    padding: 8px 10px;
+  }
+
+  .beat {
+    min-width: 5ch;
+  }
+
+  .seek {
+    min-width: 56px;
+  }
+
+  .beat::before {
+    content: none;
+  }
+
+  .pads {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  .pad {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 8px 6px 5px;
+  }
+
+  .tray {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tray .pads {
+    flex: none;
+  }
+
+  .tray .pad {
+    flex: none;
+    width: 58px;
+    /* A sideways swipe scrolls the tray; anything else is a press. */
+    touch-action: pan-x;
+  }
+
+  .tray .switches {
+    flex: none;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .start {
+    padding: 14px 26px;
+    font-size: 1.35rem;
+  }
+}
+
+/* Less motion: nothing in the page's own chrome slides or spins. What the scenes do is up to
+   their code, which can ask `prefersReducedMotion()` from song.js. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .curtain[data-state='loading']::before {
+    animation: curtain-breathe 2.4s ease-in-out infinite !important;
+  }
+
+  .pad[aria-pressed='true'] {
+    transform: none;
+  }
+}

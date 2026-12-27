@@ -1,0 +1,98 @@
+/* The colours come from the page when it sets these properties. Without them the element is
+   legible on its own: what lies on the page's background follows the page's text colour, and
+   the keys, which are dark panels, bring their own light lettering. */
+:host {
+  /**
+   * @prop --panel: Background of the play button. Default #1a0633.
+   * @prop --ink: Lettering on the play button. Default #f3e9ff.
+   * @prop --wire: Border of the play button, its fill while the music plays, and the seek bar. Default #ff69b4.
+   * @prop --violet: Background of the play button under the pointer. Default #30005d.
+   * @prop --void: Lettering on the play button while the music plays. Default #0a0014.
+   * @prop --dim: The clock and "Loading". Default: the page's text colour, dimmed.
+   * @prop --amber: "No player", "Not loaded" and the focus ring. Default: #ffd23f, mixed with the page's text colour where it lies on the page.
+   */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.key {
+  min-width: 76px;
+  padding: 9px 14px;
+  border: 1px solid var(--wire, #ff69b4);
+  border-radius: 3px;
+  background: var(--panel, #1a0633);
+  color: var(--ink, #f3e9ff);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.key:hover:not(:disabled) {
+  background: var(--violet, #30005d);
+}
+
+/* Listed with its hover state, which would otherwise put the dark lettering on a dark key. */
+.key.playing,
+.key.playing:hover:not(:disabled) {
+  background: var(--wire, #ff69b4);
+  color: var(--void, #0a0014);
+}
+
+.key:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* These lie on the page, whatever colour that is: the page's own text colour, dimmed, can be read on it. */
+.clock,
+.aside {
+  font-size: 0.95rem;
+  color: var(--dim, color-mix(in srgb, currentColor 65%, transparent));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bar and beat: wide enough for three digits of bars, so the seek bar next to it keeps still. */
+.bars {
+  min-width: 4.5ch;
+  color: inherit;
+}
+
+/* Amber, pulled towards the page's text colour: dark on a light page, pale on a dark one. */
+.problem {
+  color: var(--amber, color-mix(in srgb, currentColor, #ffd23f));
+}
+
+.seek {
+  flex: 1;
+  min-width: 80px;
+  /* For its focus ring, which is in the page's text colour like the rest that lies on the page. */
+  color: inherit;
+  accent-color: var(--wire, #ff69b4);
+}
+
+/* For screen readers only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The ring around the key has a dark band inside it, so that it also shows on a light page. */
+.key:focus-visible {
+  outline: 2px solid var(--amber, #ffd23f);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--void, #0a0014);
+}
+
+.seek:focus-visible {
+  outline: 2px solid var(--amber, color-mix(in srgb, currentColor, #ffd23f));
+  outline-offset: 2px;
+}

@@ -1,0 +1,115 @@
+/* The dialog shows in the browser's top layer; the element itself takes no room on the page. */
+:host {
+  /**
+   * @prop --ink: The lettering on the buttons, "Loading the track" and the title of an error. Default #f3e9ff.
+   * @prop --dim: The text under the start button, and the reason of an error. Default: a dimmed light colour.
+   * @prop --wire: Border of the buttons, and their fill under the pointer. Default #ff69b4.
+   * @prop --void: Background of the buttons. Default #0a0014.
+   * @prop --amber: The focus ring. Default #ffd23f.
+   */
+  display: contents;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background: rgba(10, 0, 20, 0.55);
+  /* That dims a dark page enough to read light text on. A light page needs more: where the
+     page's text is dark, the same colour is laid on thicker. */
+  background: rgb(from currentColor 10 0 20 / calc(0.55 + clamp(0, 420 - r - g - b, 1) * 0.33));
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+/* Not on the closed dialog, which must stay out of sight. */
+dialog[open] {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  /* Comes up a moment late, so a gate that is only needed for an instant is never seen. */
+  animation: arrive 0.18s 0.12s both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The dialog dims the page itself, edge to edge. */
+dialog::backdrop {
+  background: transparent;
+}
+
+/* It holds focus while it has nothing to press; a ring around the whole window says nothing. */
+dialog:focus {
+  outline: none;
+}
+
+p {
+  margin: 0;
+  max-width: 34ch;
+  /* Light, for the dimmed page: the page's text colour, raised to at least the default ink, then dimmed. */
+  color: var(--dim, color-mix(in srgb, rgb(from currentColor max(r, 243) max(g, 233) max(b, 255)) 70%, transparent));
+  line-height: 1.45;
+}
+
+.wait,
+.title {
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  color: var(--ink, rgb(from currentColor max(r, 243) max(g, 233) max(b, 255)));
+}
+
+.reason {
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+
+.start,
+.close {
+  border: 2px solid var(--wire, #ff69b4);
+  border-radius: 3px;
+  background: var(--void, #0a0014);
+  /* The buttons are dark panels of their own, so their lettering is not the page's. */
+  color: var(--ink, #f3e9ff);
+  font: inherit;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.start {
+  padding: 16px 34px;
+  font-size: 1.6rem;
+}
+
+.close {
+  padding: 9px 22px;
+  font-size: 1rem;
+}
+
+.start:hover,
+.close:hover {
+  background: var(--wire, #ff69b4);
+  color: var(--void, #0a0014);
+}
+
+.start:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--amber, #ffd23f);
+  outline-offset: 2px;
+}

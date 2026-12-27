@@ -1,0 +1,115 @@
+#roll {
+  width: 100%;
+  height: 100%;
+  /* A press on a lane plays its note: it must not start a scroll or a text selection instead. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* What is loaded, in a line or two. It sits between the code panel's button, top left (which
+   grows by "(edited)" once the code has been changed), and the link back, top right. */
+.info {
+  position: fixed;
+  left: 244px;
+  right: 132px;
+  top: 12px;
+  display: -webkit-box;
+  max-height: 2.8em;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--ink);
+  text-shadow: 0 0 6px var(--void);
+  pointer-events: none;
+}
+
+/* The controls stay in reach whatever lies over the roll: another file can always be opened. */
+.strip {
+  z-index: 22;
+}
+
+.sources {
+  display: flex;
+  gap: 8px;
+}
+
+.file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Kept focusable for keyboard users; the label is the visible control. */
+.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.file:focus-within {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.key:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* This page keeps its one curtain element and empties it, where the framework examples take
+   theirs out of the document: `display: grid` would otherwise win over the hidden attribute. */
+.curtain[hidden] {
+  display: none;
+}
+
+/* No room next to the button on a narrow screen: the line goes below it, and ends short of
+   the credits, which sit under the link back. */
+@media (max-width: 720px) {
+  .info {
+    left: 12px;
+    right: 76px;
+    top: 56px;
+  }
+}
+
+/* The narrowest phones: the line needs a third row there. */
+@media (max-width: 360px) {
+  .info {
+    max-height: 4.2em;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+/* A phone: the transport is the first row, the two sources share the second. Each is as wide as
+   its words need, "Disconnect the keyboard" being the longest, and they split what is left. */
+@media (max-width: 560px) {
+  .sources {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  .sources .key {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 0.92rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .sources .key {
+    padding-inline: 4px;
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+}

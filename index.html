@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <meta name="description" content="Drive three.js scenes from MIDI files, live keyboards and the audio they belong to." />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="stylesheet" href="/examples/shared/demo.css" />
+    <link rel="stylesheet" href="/examples/shared/gallery.css" />
+    <style>
+      /* Who made the music and the models. Small print under a rule: it is there to be found. */
+      .gallery-credits {
+        max-width: 72ch;
+        margin: 28px 0 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: var(--dim);
+      }
+    </style>
+    <title>react-three-midi</title>
+  </head>
+  <body>
+    <main class="gallery">
+      <h1>react-three-midi</h1>
+      <p class="lead">
+        Drive three.js scenes from MIDI files, live keyboards and the audio they belong to. One small core, with
+        bindings for React, Vue, Svelte, Solid and Angular, and stores for zustand and Pinia.
+      </p>
+
+      <figure class="part">
+        <div class="part-chart">
+          <!-- gallery.js fills in the legend from the same list of drums that the examples use. -->
+          <ul id="part-legend" class="part-legend"></ul>
+          <canvas id="part" role="img" aria-label="The drum part of the demo track"></canvas>
+        </div>
+        <figcaption id="part-caption">The drum part that drives every example.</figcaption>
+      </figure>
+
+      <p class="live">
+        Every example has an <strong>Edit the code</strong> button, top left. It opens the code that makes the picture
+        follow the music, and runs it again as you type, while the music plays on.
+      </p>
+
+      <ul class="examples">
+        <li>
+          <a href="examples/r3f-zustand/">Night walk</a>
+          <span class="stack">react-three-fiber and zustand</span>
+          <p>A walker, a wire landscape and crystals that follow the drums. Transport and pads read from a zustand store.</p>
+        </li>
+        <li>
+          <a href="examples/vue-pinia/">Monoliths in Vue</a>
+          <span class="stack">Vue, TresJS and Pinia</span>
+          <p>
+            One block per drum, on a floor under a striped sun. Their colours live in a Pinia store, and every hit is
+            counted into it.
+          </p>
+        </li>
+        <li>
+          <a href="examples/svelte/">Monoliths in Svelte</a>
+          <span class="stack">Svelte and three.js</span>
+          <p>The same four drum blocks in plain three.js, with a readable store for the controls.</p>
+        </li>
+        <li>
+          <a href="examples/solid/">Monoliths in Solid</a>
+          <span class="stack">Solid and three.js</span>
+          <p>The same scene again, with a Solid store that updates one field at a time.</p>
+        </li>
+        <li>
+          <a href="examples/angular/">Monoliths in Angular</a>
+          <span class="stack">Angular and three.js</span>
+          <p>And once more with signals and dependency injection.</p>
+        </li>
+        <li>
+          <a href="examples/vanilla/">Piano roll</a>
+          <span class="stack">No framework, a 2D canvas</span>
+          <p>
+            Bars, beats and notes move past a playhead. Drop in any MIDI file, with or without its audio, or plug in a
+            keyboard and play.
+          </p>
+        </li>
+        <li>
+          <a href="web-components/">Web components</a>
+          <span class="stack">Stencil, Rust and WebAssembly</span>
+          <p>The same three scenes on a second library: custom elements, with the MIDI processing compiled from Rust.</p>
+        </li>
+      </ul>
+
+      <p class="source"><a href="https://github.com/AskAlice/react-three-midi">Source and documentation on GitHub</a></p>
+
+      <p class="gallery-credits">
+        The demo track is "Tesselated" by Vacant Future, used with permission. The 3D models are from Sketchfab:
+        <a href="https://sketchfab.com/3d-models/sci-fi-girl-v02-walkcycle-test-07ac452d75cc47969234b224422ea85d"
+          >Sci-fi Girl v.02 Walkcycle Test</a
+        >
+        by patrix, CC BY-NC-SA 4.0 (changed here: its 4096 px textures are scaled down to 2048 px);
+        <a href="https://sketchfab.com/3d-models/stylized-crystal-0a0c75dab0844e7fa5b299d4af858bec">Stylized Crystal</a>
+        by LowlyPoly, CC BY 4.0; and
+        <a href="https://sketchfab.com/3d-models/the-weaver-v2-rigged-553ea1808c8346e8ac90f04285c63e54">"The Weaver" (V2, Rigged)</a>
+        by zetxune, CC BY 4.0. The terrain shader uses the simplex noise from
+        <a href="https://github.com/stegu/webgl-noise">webgl-noise</a> by Ian McEwan and Stefan Gustavson, MIT licensed.
+      </p>
+    </main>
+    <script type="module" src="/examples/shared/gallery.js"></script>
+  </body>
+</html>

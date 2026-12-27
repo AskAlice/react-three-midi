@@ -1,0 +1,18 @@
+/* What this page adds to ../shared/demo.css. */
+
+/* The strip has four switches next to the transport and the pads: one row on a wide screen, two
+   on a narrower one. Hud.jsx measures it and sets this to its height; the value here stands
+   until it has, and is the height of two rows. */
+:root {
+  --livecode-bottom: 118px;
+}
+
+/* The frame-rate widget of drei's <Stats> puts itself in the top left corner, which belongs to
+   the code panel's button. It goes top right, under the link back and the credits. Its place is
+   set inline by stats.js, hence the !important. */
+.frame-rate {
+  top: 72px !important;
+  left: auto !important;
+  right: 16px;
+  z-index: 9 !important;
+}

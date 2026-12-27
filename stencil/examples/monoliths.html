@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="./app.css" />
+    <title>Drum monoliths</title>
+  </head>
+  <body>
+    <main>
+      <h1 class="visually-hidden">Drum monoliths: a three.js scene driven by the midi3d elements</h1>
+      <!-- The drums sound 48 ms after their MIDI times in this recording; the offset lines them up. -->
+      <midi-player midi="media/drums.mid" audio="media/tesselated.mp3" bpm="174" offset="-48" autoplay>
+        <canvas
+          id="scene"
+          class="stage"
+          role="img"
+          aria-label="Four coloured blocks on a grid floor, one per drum, each jumping when its drum is hit. Around them a ring of bars follows the sound, and a striped sun on the horizon swells with the beat."
+        ></canvas>
+        <!-- What monoliths.ts has to say when there is no picture. -->
+        <div id="notice" class="notice" hidden></div>
+        <a class="back" href="./">All examples</a>
+        <!-- Who made what this page plays. The same words as on the gallery page. -->
+        <details class="credits">
+          <summary>Credits</summary>
+          <p>The demo track is "Tesselated" by Vacant Future, used with permission.</p>
+        </details>
+        <div class="strip">
+          <midi-transport></midi-transport>
+          <div class="tray">
+            <midi-pads notes="Kick:36, Snare:40, Tom:41, Hat:42"></midi-pads>
+            <div class="switches">
+              <label><input type="checkbox" id="spin" checked /> Spin</label>
+            </div>
+          </div>
+        </div>
+        <!-- Covers the page while the track loads, and when the browser wants a click before it plays. -->
+        <midi-gate></midi-gate>
+      </midi-player>
+    </main>
+    <script type="module" src="./monoliths.ts"></script>
+  </body>
+</html>

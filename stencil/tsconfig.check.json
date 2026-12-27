@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "moduleResolution": "bundler",
+    // The examples import the package by name; that resolves through `exports` in package.json
+    // to the types in dist/, so build before checking.
+    // `vite/client` is for `import.meta.hot` in the example pages.
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src", "tests", "examples", "vite.config.mts"]
+}

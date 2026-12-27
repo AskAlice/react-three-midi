@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="./app.css" />
+    <title>Piano roll</title>
+  </head>
+  <body>
+    <main class="roll-page">
+      <h1 class="visually-hidden">Piano roll: the midi3d elements, with no script of the page's own</h1>
+      <!-- Nothing but elements: the roll, the transport, the pads and the gate are all components
+           of the library, and each finds the player of the <midi-player> around it. A pad played
+           by hand, with the pointer or with Space, lights its lane in the roll. -->
+      <midi-player midi="media/drums.mid" audio="media/tesselated.mp3" bpm="174" offset="-48" autoplay>
+        <midi-piano-roll name="Drum part of the demo track"></midi-piano-roll>
+        <a class="back" href="./">All examples</a>
+        <!-- Who made what this page plays. The same words as on the gallery page. -->
+        <details class="credits">
+          <summary>Credits</summary>
+          <p>The demo track is "Tesselated" by Vacant Future, used with permission.</p>
+        </details>
+        <div class="strip">
+          <midi-transport></midi-transport>
+          <midi-pads notes="Kick:36, Snare:40, Tom:41, Hat:42"></midi-pads>
+        </div>
+        <!-- Covers the page while the track loads, and when the browser wants a click before it plays. -->
+        <midi-gate></midi-gate>
+      </midi-player>
+    </main>
+    <script type="module" src="./piano-roll.ts"></script>
+  </body>
+</html>
