@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="./app.css" />
+    <title>Night walk</title>
+  </head>
+  <body>
+    <main>
+      <h1 class="visually-hidden">Night walk: a three.js scene driven by the midi3d elements</h1>
+      <!-- The drums sound 48 ms after their MIDI times in this recording; the offset lines them up. -->
+      <midi-player midi="media/drums.mid" audio="media/tesselated.mp3" bpm="174" offset="-48" autoplay>
+        <canvas
+          id="scene"
+          class="stage"
+          role="img"
+          aria-label="A figure walks through a wire landscape at night, among crystals and stars. Her colours and the landscape follow the drums. Drag to look around."
+        ></canvas>
+        <!-- What night-walk.ts has to say: that the models are loading, or why there is no picture. -->
+        <div id="notice" class="notice" hidden></div>
+        <a class="back" href="./">All examples</a>
+        <!-- Who made what this page plays and shows. The same words as on the gallery page. -->
+        <details class="credits">
+          <summary>Credits</summary>
+          <p>
+            The demo track is "Tesselated" by Vacant Future, used with permission. The 3D models are from Sketchfab:
+            <a href="https://sketchfab.com/3d-models/sci-fi-girl-v02-walkcycle-test-07ac452d75cc47969234b224422ea85d"
+              >Sci-fi Girl v.02 Walkcycle Test</a
+            >
+            by patrix, CC BY-NC-SA 4.0 (changed here: its 4096 px textures are scaled down to 2048 px);
+            <a href="https://sketchfab.com/3d-models/stylized-crystal-0a0c75dab0844e7fa5b299d4af858bec">Stylized Crystal</a>
+            by LowlyPoly, CC BY 4.0; and
+            <a href="https://sketchfab.com/3d-models/the-weaver-v2-rigged-553ea1808c8346e8ac90f04285c63e54">"The Weaver" (V2, Rigged)</a>
+            by zetxune, CC BY 4.0. The terrain shader uses the simplex noise from
+            <a href="https://github.com/stegu/webgl-noise">webgl-noise</a> by Ian McEwan and Stefan Gustavson, MIT licensed.
+          </p>
+        </details>
+        <div class="strip">
+          <midi-transport></midi-transport>
+          <div class="tray">
+            <midi-pads notes="Kick:36, Snare:40, Tom:41, Hat:42"></midi-pads>
+            <div class="switches">
+              <label><input type="checkbox" data-option="cameraKeepsPace" checked /> Camera keeps pace</label>
+              <label><input type="checkbox" data-option="wireframe" checked /> Wireframe</label>
+              <label><input type="checkbox" data-option="secondWalker" /> Second walker</label>
+            </div>
+          </div>
+        </div>
+        <!-- Covers the page while the track loads, and when the browser wants a click before it plays. -->
+        <midi-gate></midi-gate>
+      </midi-player>
+    </main>
+    <script type="module" src="./night-walk.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+export * from './player';
+export * from './audio';
+export { noteName, noteNumber, parseNote } from './filter';
+export { createMatcher, filterKey } from './match';
+export { createTempoMap } from './tempo';
+export * from './envelope';
+export * from './mirror';
+export * from './types';
+// Types only; `export *` keeps these files free of type-only export syntax.
+import type { MidiFilter as Filter, MidiFilterObject as FilterObject } from './filter';
+import type { MidiScope as Scope, MidiScopeOptions as ScopeOptions } from './scope';
+import type { MidiFileLike as FileLike, MidiLoadable as Loadable, MidiSource as Source, ToneMidiLike as ToneLike } from './sources';
+import type { MidiBeat as Beat, MusicalTime as Musical, TempoMap as Tempo } from './tempo';
+export type MidiFilter = Filter;
+export type MidiFilterObject = FilterObject;
+export type MidiScope = Scope;
+export type MidiScopeOptions = ScopeOptions;
+export type MidiFileLike = FileLike;
+export type MidiLoadable = Loadable;
+export type MidiSource = Source;
+export type ToneMidiLike = ToneLike;
+export type MidiBeat = Beat;
+export type MusicalTime = Musical;
+export type TempoMap = Tempo;

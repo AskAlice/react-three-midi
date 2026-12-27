@@ -1,0 +1,95 @@
+:host {
+  /**
+   * @prop --panel: Background of a pad. Default #1a0633.
+   * @prop --ink: Name on a pad, and the ring inside a pad that is held down. Default #f3e9ff.
+   * @prop --dim: Count on a pad. Default #a892c4.
+   * @prop --line: Border of a pad. Default rgba(255, 105, 180, 0.28).
+   * @prop --void: Lettering on a pad while its note sounds. Default #0a0014.
+   * @prop --amber: The focus ring, and the text shown when the notes cannot be read. Default: #ffd23f, for the text mixed with the page's text colour.
+   */
+  display: flex;
+  gap: 8px;
+}
+
+.pad {
+  width: 68px;
+  padding: 8px 6px 6px;
+  border: 1px solid var(--line, rgba(255, 105, 180, 0.28));
+  border-radius: 3px;
+  background: var(--panel, #1a0633);
+  /* A pad is a dark panel of its own, so its lettering is not the page's. */
+  color: var(--ink, #f3e9ff);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pad-name {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.pad-count {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--dim, #a892c4);
+  font-variant-numeric: tabular-nums;
+}
+
+.pad.lit {
+  background: var(--pad-color);
+  border-color: var(--pad-color);
+  color: var(--void, #0a0014);
+}
+
+.pad.lit .pad-count {
+  color: var(--void, #0a0014);
+}
+
+/* Held down by hand: told apart from a note the song plays by more than its colour. */
+.pad.held {
+  box-shadow: inset 0 0 0 2px var(--ink, #f3e9ff);
+}
+
+/* The ring has a dark band inside it, so that it also shows on a light page. */
+.pad:focus-visible {
+  outline: 2px solid var(--amber, #ffd23f);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--void, #0a0014);
+}
+
+.pad.held:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--ink, #f3e9ff),
+    0 0 0 2px var(--void, #0a0014);
+}
+
+.problem {
+  margin: 0;
+  align-self: center;
+  max-width: 40ch;
+  font-size: 0.9rem;
+  /* On the page's background: amber, pulled towards the page's text colour so that it can be read there. */
+  color: var(--amber, color-mix(in srgb, currentColor, #ffd23f));
+}
+
+/* For screen readers only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .pad {
+    width: 58px;
+  }
+}

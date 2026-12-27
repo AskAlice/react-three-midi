@@ -2,14 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [master, stencil-wasm]
+    branches: [master]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  # The TypeScript library and its examples, at the repository root.
+  library:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +18,26 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # The library into lib/, then the examples that use it.
+      - run: npm run build
+      - run: npm run build:examples
+
+  # The web components and their Rust core, in stencil/.
+  web-components:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stencil
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: stencil/package-lock.json
       # The runner ships with Rust; the core only needs the WebAssembly target added.
       - run: rustup target add wasm32-unknown-unknown
       - run: npm ci
@@ -24,4 +45,6 @@ jobs:
       - run: npm test
       # Also generates src/components.d.ts, which the type check reads.
       - run: npm run build
+      # Covers the examples too, which import the package that was just built.
       - run: npm run typecheck
+      - run: npm run build:examples

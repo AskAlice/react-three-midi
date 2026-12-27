@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Piano roll: no framework</title>
+  </head>
+  <body>
+    <main>
+      <h1 class="visually-hidden">Piano roll, without a framework</h1>
+      <canvas
+        id="roll"
+        class="stage"
+        role="img"
+        aria-label="Piano roll: the notes of the loaded MIDI file move past the playhead, one lane per note"
+      ></canvas>
+      <a class="back" href="../../">All examples</a>
+      <!-- Who made what this page plays. The same words as on the gallery page. -->
+      <details class="credits">
+        <summary>Credits</summary>
+        <p>The demo track is "Tesselated" by Vacant Future, used with permission.</p>
+      </details>
+      <p id="info" class="info" aria-live="polite"></p>
+      <div id="strip" class="strip">
+        <div class="transport">
+          <button id="play" type="button" class="key">Play</button>
+          <span id="clock" class="clock">0:00 / 0:00</span>
+          <span id="beat" class="beat" title="Bar and beat">-</span>
+          <input
+            id="seek"
+            class="seek"
+            type="range"
+            aria-label="Position in the track"
+            aria-valuetext="0:00 of 0:00"
+            min="0"
+            max="1"
+            step="1000"
+            value="0"
+          />
+        </div>
+        <div class="sources">
+          <label class="key file">
+            Open a MIDI file
+            <input id="file" type="file" accept=".mid,.midi,.rmi,.kar,audio/midi,audio/*" multiple />
+          </label>
+          <button id="keyboard" type="button" class="key">Connect a keyboard</button>
+        </div>
+      </div>
+      <!-- What lies over the roll until the music plays. main.js fills it in for each state. -->
+      <div id="curtain" class="curtain" data-state="loading" role="status"><p>Loading the track</p></div>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

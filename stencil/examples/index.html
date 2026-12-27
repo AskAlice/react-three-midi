@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0014" />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="./app.css" />
+    <style>
+      /* Who made the music and the models. Small print under a rule: it is there to be found. */
+      .gallery-credits {
+        max-width: 72ch;
+        margin: 28px 0 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        color: var(--dim);
+      }
+    </style>
+    <title>midi3d examples</title>
+  </head>
+  <body>
+    <main class="gallery">
+      <h1>midi3d</h1>
+      <p class="lead">
+        Web components that keep a MIDI file in step with the audio it belongs to. Built with Stencil, with the
+        MIDI processing in Rust compiled to WebAssembly. These pages are examples of using them.
+      </p>
+
+      <midi-player midi="media/drums.mid" bpm="174">
+        <midi-part-strip notes="Kick:36, Snare:40, Tom:41, Hat:42">The drum part that drives the examples:</midi-part-strip>
+      </midi-player>
+
+      <ul class="examples">
+        <li>
+          <a href="night-walk.html">Night walk</a>
+          <span class="stack">three.js scene, driven from a script</span>
+          <p>A walker, a wire landscape and crystals that follow the drums and the spectrum.</p>
+        </li>
+        <li>
+          <a href="monoliths.html">Monoliths</a>
+          <span class="stack">three.js scene and envelopes</span>
+          <p>One block per drum, raised on every hit, inside a ring of spectrum bars.</p>
+        </li>
+        <li>
+          <a href="piano-roll.html">Piano roll</a>
+          <span class="stack">midi-piano-roll, HTML only</span>
+          <p>Drop in any MIDI file, with or without its audio, or plug in a keyboard and play.</p>
+        </li>
+      </ul>
+
+      <p class="source"><a href="https://github.com/AskAlice/react-three-midi/tree/master/stencil">Source and documentation on GitHub</a></p>
+
+      <p class="gallery-credits">
+        The demo track is "Tesselated" by Vacant Future, used with permission. The 3D models are from Sketchfab:
+        <a href="https://sketchfab.com/3d-models/sci-fi-girl-v02-walkcycle-test-07ac452d75cc47969234b224422ea85d"
+          >Sci-fi Girl v.02 Walkcycle Test</a
+        >
+        by patrix, CC BY-NC-SA 4.0 (changed here: its 4096 px textures are scaled down to 2048 px);
+        <a href="https://sketchfab.com/3d-models/stylized-crystal-0a0c75dab0844e7fa5b299d4af858bec">Stylized Crystal</a>
+        by LowlyPoly, CC BY 4.0; and
+        <a href="https://sketchfab.com/3d-models/the-weaver-v2-rigged-553ea1808c8346e8ac90f04285c63e54">"The Weaver" (V2, Rigged)</a>
+        by zetxune, CC BY 4.0. The terrain shader uses the simplex noise from
+        <a href="https://github.com/stegu/webgl-noise">webgl-noise</a> by Ian McEwan and Stefan Gustavson, MIT licensed.
+      </p>
+    </main>
+    <script type="module" src="./index.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "name": "midi3d",
+  "version": "0.3.0",
+  "description": "Web components that keep MIDI files and live keyboards in step with the audio they belong to, to drive visuals with. Built with Stencil, with the MIDI processing in Rust compiled to WebAssembly.",
+  "keywords": ["midi", "web-components", "custom-elements", "stencil", "wasm", "rust", "audio", "visualizer", "web-midi"],
+  "license": "MIT",
+  "author": "Alice Knag",
+  "homepage": "https://askalice.github.io/react-three-midi/web-components/",
+  "repository": { "type": "git", "url": "git+https://github.com/AskAlice/react-three-midi.git", "directory": "stencil" },
+  "bugs": { "url": "https://github.com/AskAlice/react-three-midi/issues" },
+  "private": false,
+  "main": "dist/index.cjs.js",
+  "module": "dist/components/index.js",
+  "types": "dist/components/index.d.ts",
+  "typesVersions": { "*": { "components/*": ["dist/components/*.d.ts"] } },
+  "collection": "dist/collection/collection-manifest.json",
+  "collection:main": "dist/collection/index.js",
+  "unpkg": "dist/midi3d/midi3d.esm.js",
+  "jsdelivr": "dist/midi3d/midi3d.esm.js",
+  "exports": {
+    ".": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js",
+      "require": "./dist/index.cjs.js",
+      "default": "./dist/components/index.js"
+    },
+    "./loader": {
+      "types": "./loader/index.d.ts",
+      "import": "./loader/index.js",
+      "require": "./loader/index.cjs.js",
+      "default": "./loader/index.js"
+    },
+    "./components/*": { "types": "./dist/components/*.d.ts", "default": "./dist/components/*.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist/", "loader/", "THIRD-PARTY-NOTICES.md"],
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "prebuild": "npm run build:wasm",
+    "build": "stencil build",
+    "prewatch": "npm run build:wasm",
+    "watch": "stencil build --watch",
+    "prestart": "npm run build",
+    "start": "vite",
+    "examples": "vite",
+    "build:examples": "vite build",
+    "pretest": "npm run build:wasm",
+    "test": "cargo test --manifest-path crates/midi-core/Cargo.toml && vitest run",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@stencil/core": "^4.45.7",
+    "@stencil/store": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/three": "^0.187.0",
+    "three": "^0.187.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

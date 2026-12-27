@@ -1,0 +1,125 @@
+:host {
+  /**
+   * @prop --surface: What the roll is drawn on. Default: nothing on a page with light text, which is taken to be dark, and #0a0014 on a page with dark text.
+   * @prop --ink: The text over the roll and on its buttons. Default #f3e9ff.
+   * @prop --panel: Background of the buttons. Default #1a0633.
+   * @prop --wire: Border of the buttons. Default #ff69b4.
+   * @prop --violet: Background of a button under the pointer. Default #30005d.
+   * @prop --void: The shadow that keeps the text apart from the notes. Default #0a0014.
+   * @prop --amber: The focus ring. Default #ffd23f.
+   */
+  display: block;
+  position: relative;
+  /* The spacer below must not hold a box open that the page made smaller. */
+  overflow: hidden;
+  /* The roll is drawn in light colours for a dark surface. A page with light text has one, and
+     the roll leaves it showing. A page with dark text is a light page, and there the roll
+     brings its own: this colour is solid when the page's text is dark and clear when it is light. */
+  background: var(--surface, rgb(from currentColor 10 0 20 / calc(420 - r - g - b)));
+}
+
+/* A height to fall back on. Everything else is laid over the canvas and takes no room, so a
+   roll the page gave no size would be as high as nothing. Being content and not a rule about
+   the box, it gives way to any height the page sets, and to a grid or flex row that stretches. */
+:host::before {
+  content: '';
+  display: block;
+  height: 240px;
+}
+
+/* Out of the flow: its width and height attributes, which follow the box, can then never set it. */
+canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.info {
+  position: absolute;
+  left: 16px;
+  right: 120px;
+  top: 12px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  /* Light, for the dark surface: the page's text colour, raised to at least the default ink. */
+  color: var(--ink, rgb(from currentColor max(r, 243) max(g, 233) max(b, 255)));
+  text-shadow: 0 0 6px var(--void, #0a0014);
+}
+
+.actions {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.key {
+  padding: 9px 14px;
+  border: 1px solid var(--wire, #ff69b4);
+  border-radius: 3px;
+  background: var(--panel, #1a0633);
+  /* A key is a dark panel of its own, so its lettering is not the page's. */
+  color: var(--ink, #f3e9ff);
+  font: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.key:hover {
+  background: var(--violet, #30005d);
+}
+
+.file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Kept focusable for keyboard users; the label is the visible control. */
+.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.key:focus-visible,
+.file:focus-within {
+  outline: 2px solid var(--amber, #ffd23f);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--void, #0a0014);
+}
+
+.key:disabled,
+.file.off {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Said in the middle of the roll while no note is in view. */
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin: 0;
+  max-width: calc(100% - 32px);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink, rgb(from currentColor max(r, 243) max(g, 233) max(b, 255)));
+  text-shadow: 0 0 6px var(--void, #0a0014);
+}
+
+.hint .key {
+  font-size: 0.95rem;
+}

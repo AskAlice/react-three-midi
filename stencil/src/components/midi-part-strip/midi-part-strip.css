@@ -1,0 +1,64 @@
+:host {
+  /**
+   * @prop --surface: What the notes are drawn on. Default: nothing on a page with light text, which is taken to be dark, and #0a0014 on a page with dark text.
+   * @prop --line: The bar lines and the lines above and below the strip. Default rgba(255, 105, 180, 0.28).
+   * @prop --amber: The playhead, the loop region and the focus ring. Default #ffd23f.
+   * @prop --dim: The caption. Default: the page's text colour, dimmed.
+   */
+  display: block;
+  position: relative;
+}
+
+.track {
+  position: relative;
+  height: 120px;
+  border-top: 1px solid var(--line, rgba(255, 105, 180, 0.28));
+  border-bottom: 1px solid var(--line, rgba(255, 105, 180, 0.28));
+  /* The notes are light colours for a dark surface. A page with light text has one, and the
+     strip leaves it showing. A page with dark text is a light page, and there the strip brings
+     its own: this colour is solid when the page's text is dark and clear when it is light. */
+  background: var(--surface, rgb(from currentColor 10 0 20 / calc(420 - r - g - b)));
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lies over the drawing and takes the pointer and the keys. */
+.seek {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  /* A sideways drag seeks; an up or down one still scrolls the page. */
+  touch-action: pan-y;
+}
+
+.seek[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Drawn outside the strip, on the page: amber, pulled towards the page's text colour. */
+.seek:focus-visible {
+  outline: 2px solid var(--amber, color-mix(in srgb, currentColor, #ffd23f));
+  outline-offset: 2px;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--amber, #ffd23f);
+  pointer-events: none;
+  will-change: transform;
+}
+
+p {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  /* On the page's background: its own text colour, dimmed. */
+  color: var(--dim, color-mix(in srgb, currentColor 65%, transparent));
+}
