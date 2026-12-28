@@ -1,4 +1,4 @@
-// Builds and serves the examples in examples/. They import `@askalice/midi-library` by name, which resolves
+// Builds and serves the examples in examples/. They import `midi-library` by name, which resolves
 // through this package's own `exports` to the build in dist/, exactly as it would for an app
 // that installed the package. So the package has to be built first (`npm run build`).
 import { createReadStream, readFileSync, statSync } from 'node:fs';

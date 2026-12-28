@@ -1,4 +1,4 @@
-# @askalice/midi-library: react-three-midi as web components
+# midi-library: react-three-midi as web components
 
 Drive visuals from MIDI files, live keyboards and the audio they belong to.
 
@@ -26,11 +26,11 @@ a kick flashes a material, a snare reshapes a landscape, a held chord lights a p
 ```
 
 ```js
-import { findPlayer } from '@askalice/midi-library'
-import '@askalice/midi-library/components/midi-player'
-import '@askalice/midi-library/components/midi-transport'
-import '@askalice/midi-library/components/midi-pads'
-import '@askalice/midi-library/components/midi-gate'
+import { findPlayer } from 'midi-library'
+import 'midi-library/components/midi-player'
+import 'midi-library/components/midi-transport'
+import 'midi-library/components/midi-pads'
+import 'midi-library/components/midi-gate'
 
 const player = await findPlayer(document.querySelector('#scene'))
 player.on('kick', ({ event }) => flash(event.velocity / 127))
@@ -43,7 +43,7 @@ dependency on a renderer. Being custom elements, they work in plain HTML and ins
 ## Install
 
 ```bash
-npm install @askalice/midi-library
+npm install midi-library
 ```
 
 That is all an app needs. The package holds the built components, with the WebAssembly module
@@ -54,15 +54,15 @@ only what the example pages draw with.
 
 | Import | Gives |
 | --- | --- |
-| `@askalice/midi-library` | `createMidiPlayer`, `findPlayer`, `createEnvelope`, `createTempoMap`, `playerStore`, `mirrorPlayer`, `parsePads`, the note helpers and the types. Registers no elements. |
-| `@askalice/midi-library/components/midi-player`, one per element | Registers that element. This is the way in for apps with a bundler: only the elements you import end up in your bundle. |
-| `@askalice/midi-library/loader` | `defineCustomElements()` registers every element and fetches each one's code when it first appears on a page. For pages without a bundler; Vite does not bundle code loaded that way, so with a bundler use the imports above. |
+| `midi-library` | `createMidiPlayer`, `findPlayer`, `createEnvelope`, `createTempoMap`, `playerStore`, `mirrorPlayer`, `parsePads`, the note helpers and the types. Registers no elements. |
+| `midi-library/components/midi-player`, one per element | Registers that element. This is the way in for apps with a bundler: only the elements you import end up in your bundle. |
+| `midi-library/loader` | `defineCustomElements()` registers every element and fetches each one's code when it first appears on a page. For pages without a bundler; Vite does not bundle code loaded that way, so with a bundler use the imports above. |
 
 Without a bundler, one script tag does the same as the loader. Scripts then get the player from the
 element:
 
 ```html
-<script type="module" src="node_modules/@askalice/midi-library/dist/midi-library/midi-library.esm.js"></script>
+<script type="module" src="node_modules/midi-library/dist/midi-library/midi-library.esm.js"></script>
 <script type="module">
   const player = await document.querySelector('midi-player').getPlayer()
 </script>
@@ -83,10 +83,10 @@ npm pack                                   # builds the package and writes it as
 
 The pages in
 [`examples/`](https://github.com/AskAlice/react-three-midi/tree/master/stencil/examples)
-of the repository use the library the way an app would: they import `@askalice/midi-library` by
-name, which resolves through this package's `exports` to the build in `dist/`. The three.js scenes
-are part of the examples, not of the library. They are not in the npm package; the commands below
-are run in the `stencil/` folder of a clone.
+of the repository use the library the way an app would: they import `midi-library` by name, which
+resolves through this package's `exports` to the build in `dist/`. The three.js scenes are part of
+the examples, not of the library. They are not in the npm package; the commands below are run in
+the `stencil/` folder of a clone.
 
 | Page | Shows |
 | --- | --- |

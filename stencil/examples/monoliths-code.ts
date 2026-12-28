@@ -5,7 +5,7 @@
 // The code is the body of an async function. It can use `player` (the MidiPlayer of the page's
 // <midi-player>, as a scope: what the code subscribes to is removed again before the next run)
 // and what `kitStage` hands out.
-import type { Pad } from '@askalice/midi-library';
+import type { Pad } from 'midi-library';
 import type { LiveCodeOptions, LiveStage } from '../../examples/shared/livecode.js';
 import type { KitScene } from './scenes/kit-scene';
 

@@ -9,10 +9,10 @@ so a kick can flash a material, a snare can reshape a landscape, and a held chor
 The core has no dependencies and no framework. Thin bindings connect it to React and
 react-three-fiber, Vue, Svelte, Solid and Angular, and to zustand and Pinia stores.
 
-There is a second implementation, [`@askalice/midi-library`](stencil/README.md), in `stencil/`:
-the same player as a library of web components built with Stencil, with the MIDI processing written
-in Rust and compiled to WebAssembly. The two are independent packages; only their examples share
-anything (the song, its drum part and the models).
+There is a second implementation, [`midi-library`](stencil/README.md), in `stencil/`: the same
+player as a library of web components built with Stencil, with the MIDI processing written in Rust
+and compiled to WebAssembly. The two are independent packages; only their examples share anything
+(the song, its drum part and the models).
 
 [Live examples](https://askalice.github.io/react-three-midi/)
 
