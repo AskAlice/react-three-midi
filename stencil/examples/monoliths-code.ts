@@ -5,7 +5,7 @@
 // The code is the body of an async function. It can use `player` (the MidiPlayer of the page's
 // <midi-player>, as a scope: what the code subscribes to is removed again before the next run)
 // and what `kitStage` hands out.
-import type { Pad } from 'midi3d';
+import type { Pad } from 'midi-library';
 import type { LiveCodeOptions, LiveStage } from '../../examples/shared/livecode.js';
 import type { KitScene } from './scenes/kit-scene';
 
@@ -187,7 +187,7 @@ export const KIT_PANEL: Omit<LiveCodeOptions, 'names' | 'start'> = {
     { label: 'Hold a pad', code: HOLD_A_PAD },
     { label: 'Loop two bars', code: LOOP_TWO_BARS },
   ],
-  storageKey: 'midi3d:monoliths-code',
+  storageKey: 'midi-library:monoliths-code',
 };
 
 /** The switches under the scene, as the code sees them. The page keeps it in step with its checkboxes. */

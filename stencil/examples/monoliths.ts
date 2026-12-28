@@ -1,10 +1,10 @@
 // One block per drum. The page builds the scene and draws it; what the music does to it is the
 // code in monoliths-code.ts, shown in a panel where it can be changed while the music plays.
-import { findPlayer, parsePads } from 'midi3d';
-import 'midi3d/components/midi-player';
-import 'midi3d/components/midi-transport';
-import 'midi3d/components/midi-pads';
-import 'midi3d/components/midi-gate';
+import { findPlayer, parsePads } from 'midi-library';
+import 'midi-library/components/midi-player';
+import 'midi-library/components/midi-transport';
+import 'midi-library/components/midi-pads';
+import 'midi-library/components/midi-gate';
 import { attachLiveCode } from '../../examples/shared/livecode.js';
 import { KIT_PANEL, kitStage, type KitSwitches } from './monoliths-code';
 import { drawWithPlayer, pageNotice, panelAbove } from './page';

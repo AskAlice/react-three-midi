@@ -1,6 +1,6 @@
 // What the two scene pages share: the loop that runs the player and draws, and the notice that
 // says what is loading or what went wrong.
-import type { MidiPlayer } from 'midi3d';
+import type { MidiPlayer } from 'midi-library';
 
 /**
  * Runs the player from the page's own render loop instead of from the player's: on every frame
