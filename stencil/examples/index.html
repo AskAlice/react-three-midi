@@ -7,6 +7,13 @@
     <link rel="icon" href="favicon.svg" />
     <link rel="stylesheet" href="./app.css" />
     <style>
+      /* The package name breaks after its scope, never inside "midi-library". */
+      .gallery h1 {
+        overflow-wrap: anywhere;
+      }
+      .gallery h1 .name {
+        white-space: nowrap;
+      }
       /* Who made the music and the models. Small print under a rule: it is there to be found. */
       .gallery-credits {
         max-width: 72ch;
@@ -18,11 +25,11 @@
         color: var(--dim);
       }
     </style>
-    <title>midi3d examples</title>
+    <title>@askalice/midi-library examples</title>
   </head>
   <body>
     <main class="gallery">
-      <h1>midi3d</h1>
+      <h1>@askalice/<wbr /><span class="name">midi-library</span></h1>
       <p class="lead">
         Web components that keep a MIDI file in step with the audio it belongs to. Built with Stencil, with the
         MIDI processing in Rust compiled to WebAssembly. These pages are examples of using them.

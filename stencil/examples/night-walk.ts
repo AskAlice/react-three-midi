@@ -1,11 +1,11 @@
 // The night walk: a three.js scene of your own, driven by the player of the page's <midi-player>.
 // The page builds the scene and draws it; what the music does to it is the code in
 // night-walk-code.ts, shown in a panel where it can be changed while the music plays.
-import { findPlayer, parsePads } from 'midi3d';
-import 'midi3d/components/midi-player';
-import 'midi3d/components/midi-transport';
-import 'midi3d/components/midi-pads';
-import 'midi3d/components/midi-gate';
+import { findPlayer, parsePads } from '@askalice/midi-library';
+import '@askalice/midi-library/components/midi-player';
+import '@askalice/midi-library/components/midi-transport';
+import '@askalice/midi-library/components/midi-pads';
+import '@askalice/midi-library/components/midi-gate';
 import { attachLiveCode } from '../../examples/shared/livecode.js';
 import { NIGHT_PANEL, nightStage } from './night-walk-code';
 import { drawWithPlayer, pageNotice, panelAbove } from './page';

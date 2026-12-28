@@ -1,8 +1,8 @@
-# midi3d: react-three-midi as web components
+# @askalice/midi-library: react-three-midi as web components
 
-Drive three.js scenes from MIDI files, live keyboards and the audio they belong to.
+Drive visuals from MIDI files, live keyboards and the audio they belong to.
 
-midi3d is a second implementation of
+This package is a second implementation of
 [react-three-midi](https://github.com/AskAlice/react-three-midi#readme): a library of web
 components built with [Stencil](https://stenciljs.com), with the MIDI processing written in Rust
 and compiled to WebAssembly. The TypeScript library with React, Vue, Svelte, Solid and Angular
@@ -26,11 +26,11 @@ a kick flashes a material, a snare reshapes a landscape, a held chord lights a p
 ```
 
 ```js
-import { findPlayer } from 'midi3d'
-import 'midi3d/components/midi-player'
-import 'midi3d/components/midi-transport'
-import 'midi3d/components/midi-pads'
-import 'midi3d/components/midi-gate'
+import { findPlayer } from '@askalice/midi-library'
+import '@askalice/midi-library/components/midi-player'
+import '@askalice/midi-library/components/midi-transport'
+import '@askalice/midi-library/components/midi-pads'
+import '@askalice/midi-library/components/midi-gate'
 
 const player = await findPlayer(document.querySelector('#scene'))
 player.on('kick', ({ event }) => flash(event.velocity / 127))
@@ -43,7 +43,7 @@ dependency on a renderer. Being custom elements, they work in plain HTML and ins
 ## Install
 
 ```bash
-npm install midi3d
+npm install @askalice/midi-library
 ```
 
 That is all an app needs. The package holds the built components, with the WebAssembly module
@@ -54,15 +54,15 @@ only what the example pages draw with.
 
 | Import | Gives |
 | --- | --- |
-| `midi3d` | `createMidiPlayer`, `findPlayer`, `createEnvelope`, `createTempoMap`, `playerStore`, `mirrorPlayer`, `parsePads`, the note helpers and the types. Registers no elements. |
-| `midi3d/components/midi-player`, one per element | Registers that element. This is the way in for apps with a bundler: only the elements you import end up in your bundle. |
-| `midi3d/loader` | `defineCustomElements()` registers every element and fetches each one's code when it first appears on a page. For pages without a bundler; Vite does not bundle code loaded that way, so with a bundler use the imports above. |
+| `@askalice/midi-library` | `createMidiPlayer`, `findPlayer`, `createEnvelope`, `createTempoMap`, `playerStore`, `mirrorPlayer`, `parsePads`, the note helpers and the types. Registers no elements. |
+| `@askalice/midi-library/components/midi-player`, one per element | Registers that element. This is the way in for apps with a bundler: only the elements you import end up in your bundle. |
+| `@askalice/midi-library/loader` | `defineCustomElements()` registers every element and fetches each one's code when it first appears on a page. For pages without a bundler; Vite does not bundle code loaded that way, so with a bundler use the imports above. |
 
 Without a bundler, one script tag does the same as the loader. Scripts then get the player from the
 element:
 
 ```html
-<script type="module" src="node_modules/midi3d/dist/midi3d/midi3d.esm.js"></script>
+<script type="module" src="node_modules/@askalice/midi-library/dist/midi-library/midi-library.esm.js"></script>
 <script type="module">
   const player = await document.querySelector('midi-player').getPlayer()
 </script>
@@ -83,10 +83,10 @@ npm pack                                   # builds the package and writes it as
 
 The pages in
 [`examples/`](https://github.com/AskAlice/react-three-midi/tree/master/stencil/examples)
-of the repository use the library the way an app would: they import `midi3d` by name, which
-resolves through this package's `exports` to the build in `dist/`. The three.js scenes are part of
-the examples, not of the library. They are not in the npm package; the commands below are run in
-the `stencil/` folder of a clone.
+of the repository use the library the way an app would: they import `@askalice/midi-library` by
+name, which resolves through this package's `exports` to the build in `dist/`. The three.js scenes
+are part of the examples, not of the library. They are not in the npm package; the commands below
+are run in the `stencil/` folder of a clone.
 
 | Page | Shows |
 | --- | --- |

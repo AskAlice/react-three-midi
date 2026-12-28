@@ -1,7 +1,7 @@
 import { Config } from '@stencil/core';
 
 export const config: Config = {
-  namespace: 'midi3d',
+  namespace: 'midi-library',
   // The Rust core is embedded in src/midi/wasm-bytes.ts by `npm run build:wasm`, which the
   // npm scripts run first, so nothing here needs to know about WebAssembly.
   outputTargets: [

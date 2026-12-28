@@ -6,7 +6,7 @@
 // The code is the body of an async function. It can use `player` (the MidiPlayer of the page's
 // <midi-player>, as a scope: what the code subscribes to is removed again before the next run)
 // and what `nightStage` hands out.
-import type { Pad } from 'midi3d';
+import type { Pad } from '@askalice/midi-library';
 import type { LiveCodeOptions, LiveStage } from '../../examples/shared/livecode.js';
 import { scatter, type NightWalk } from './scenes/night-walk';
 
@@ -179,7 +179,7 @@ export const NIGHT_PANEL: Omit<LiveCodeOptions, 'names' | 'start'> = {
     { label: 'Hold a pad', code: HOLD_A_PAD },
     { label: 'Loop two bars', code: LOOP_TWO_BARS },
   ],
-  storageKey: 'midi3d:night-walk-code',
+  storageKey: 'midi-library:night-walk-code',
 };
 
 /**
